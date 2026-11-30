@@ -1,36 +1,131 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cantinho da camilakruso
 
-## Getting Started
+Site da comunidade: quem assiste às lives na **Twitch**, na **Kick** ou no **YouTube** ganha **Kruso Points** (a moeda
+do site, com o ícone da moeda K em `public/assets/moeda-k.svg`) por minuto assistido e troca na **lojinha**. Também hospeda as páginas da extensão **Alerta de Live**, incluindo a política de
+privacidade usada na Chrome Web Store (`/extensao/privacidade`).
 
-First, run the development server:
+Next.js 16 (App Router, Cache Components) + TypeScript + Tailwind CSS 4 + Postgres (Drizzle ORM).
+
+## Rodar no computador
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra http://localhost:3000. Não precisa configurar nada para testar:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- o banco é um Postgres embutido (PGlite) gravado em `.data/pglite` (apague a pasta para começar do zero);
+- em **Entrar** aparecem os botões "Entrar como viewer/streamer de teste";
+- no **Painel** (streamer de teste) há a seção **Testes**: criar itens de exemplo, ligar uma live simulada nas três
+  plataformas e simular 10 minutos assistindo.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Para usar o login de verdade e contar as lives reais, copie `.env.example` para `.env.local` e preencha as chaves
+(passo a passo abaixo).
 
-## Learn More
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Site em modo de desenvolvimento (com o contador de pontos embutido) |
+| `npm run build` / `npm start` | Build e servidor de produção |
+| `npm run typecheck` / `npm run lint` | Verificações |
+| `npm run db:generate` | Gera uma migração SQL depois de mudar `src/lib/db/schema.ts` |
+| `npm run worker` | Contador de pontos separado (para quando o site roda em mais de uma instância) |
 
-To learn more about Next.js, take a look at the following resources:
+## Como os pontos funcionam
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Uma vez por minuto o contador ([src/lib/points/engine.ts](src/lib/points/engine.ts)):
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. atualiza o status da live em cada plataforma;
+2. junta quem estava presente naquele minuto:
+   - **Twitch**: a lista de quem está conectado ao chat (`Get Chatters`), que inclui quem assiste sem falar. Precisa
+     da conta da streamer ou de uma moderadora conectada no painel;
+   - **Kick** e **YouTube**: essas plataformas não informam quem está assistindo. Quem manda mensagem no chat conta como
+     presente por N minutos (padrão 10, ajustável no painel). Kick por webhook, YouTube lendo o chat da live;
+   - **Extensão** (as três plataformas): com a extensão conectada à conta, ela avisa de minuto em minuto em quais
+     plataformas a live está tocando (ver "Extensão" abaixo);
+3. soma 1 minuto em cada plataforma onde a pessoa estava (para mostrar as horas por plataforma) e dá os pontos
+   **uma vez por minuto**: assistir em duas plataformas ao mesmo tempo não conta em dobro. O ranking e o total da
+   conta também contam cada minuto uma vez só (tabela `attendance`).
 
-## Deploy on Vercel
+Cada minuto é processado uma única vez (tabela `ticks`), mesmo com dois contadores rodando. Só ganha pontos quem
+conectou a conta da plataforma ao site.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Configurar as plataformas
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Troque `SITE_URL` pelo endereço do site (em desenvolvimento, `http://localhost:3000`).
+
+**Twitch** ([dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps))
+1. Registre um app (cliente Confidencial).
+2. URL de redirecionamento OAuth: `SITE_URL/api/auth/twitch/callback`.
+3. Copie o Client ID e gere o segredo para `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET`.
+4. No painel do site, em **Canais e contagem**, conecte a conta da streamer (ou de uma moderadora) na Twitch.
+
+**Kick** ([kick.com/settings/developer](https://kick.com/settings/developer))
+1. Crie um app com Redirect URL `SITE_URL/api/auth/kick/callback`.
+2. Ative **Enable Webhooks** com a URL `SITE_URL/api/webhooks/kick`. Precisa ser um endereço público:
+   em desenvolvimento, use um túnel (ngrok, Cloudflare Tunnel).
+3. Preencha `KICK_CLIENT_ID` / `KICK_CLIENT_SECRET` e conecte o canal da streamer no painel. O site se inscreve
+   sozinho nos eventos de chat. A Kick cancela a inscrição se o webhook falhar por mais de um dia: nesse caso,
+   conecte o canal de novo.
+
+**YouTube** ([console.cloud.google.com](https://console.cloud.google.com))
+1. Crie um projeto, ative a **YouTube Data API v3** e configure a tela de consentimento OAuth.
+2. Crie um **ID do cliente OAuth** (Aplicativo da Web) com o URI de redirecionamento
+   `SITE_URL/api/auth/youtube/callback`.
+3. Preencha `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` e conecte, no painel, a conta Google dona do canal.
+4. O escopo `youtube.readonly` é "sensível": enquanto o app não for verificado pelo Google, só os usuários de teste
+   cadastrados no projeto conseguem entrar com YouTube. Para abrir para todo mundo, envie o app para verificação
+   (pede a política de privacidade `SITE_URL/privacidade` e a página inicial).
+5. A leitura do chat gasta cota da API do YouTube (cota diária limitada no plano gratuito). O site lê no máximo a
+   cada 20 s.
+
+**Quem é administradora**: `ADMIN_ACCOUNTS` (padrão `twitch:camilakruso,kick:camilakruso`). Ao entrar com uma dessas
+contas, a pessoa ganha acesso ao painel.
+
+## Extensão "Alerta de Live"
+
+- `/extensao`: página da extensão. Preencha `NEXT_PUBLIC_EXTENSION_URL` quando ela estiver publicada.
+- `/extensao/privacidade`: política de privacidade da extensão. Use esta URL na Chrome Web Store. Ela descreve a
+  versão 1.6 e diz o mesmo que `privacy/privacy.html` da extensão: **ao mudar o que a extensão faz, atualize as duas
+  antes de publicar**.
+
+A partir da versão 1.6, a extensão soma o tempo de quem assiste sem falar no chat (lado da extensão:
+`extensao_camila/src/presence.js`). Protocolo:
+
+1. **Conectar a conta**: a extensão chama `chrome.identity.launchWebAuthFlow` com
+   `SITE_URL/extensao/conectar?redirect_uri=https://<ID-DA-EXTENSAO>.chromiumapp.org/&state=<aleatório>`.
+   A pessoa autoriza e a extensão recebe `#token=ck_...&state=...`. Coloque os IDs da extensão (o da loja e o da
+   instalação manual, que o build da extensão mostra) em `EXTENSION_IDS`: sem eles, em produção, a conexão é recusada.
+   Em desenvolvimento, sem `EXTENSION_IDS`, qualquer ID é aceito.
+2. `GET SITE_URL/api/live`: status das três lives. No YouTube vem o `videoId` da live, que a extensão usa para
+   reconhecer a aba certa (a Twitch e a Kick são reconhecidas pelo canal).
+3. **Sinal de presença**: uma vez por minuto, só com a live **tocando** numa aba (vídeo não pausado e com o tempo
+   avançando): `POST SITE_URL/api/extensao/heartbeat` com `Authorization: Bearer ck_...` e
+   `{ "platforms": ["twitch", "kick", "youtube"] }` (só as que estão tocando). O site só conta as que estão ao vivo.
+4. `GET SITE_URL/api/extensao/me` devolve nome, foto e Kruso Points para mostrar no popup.
+5. `DELETE SITE_URL/api/extensao/me`: a extensão desconectou; o token deixa de valer.
+
+Com a live simulada do painel, o vídeo do YouTube é `aoVivoTeste` (`youtube.com/watch?v=aoVivoTeste`).
+
+## Publicar o site
+
+Precisa de um servidor Node que fique ligado (o contador roda a cada minuto) e de um Postgres:
+
+- Railway, Render, Fly.io ou uma VPS rodando `npm run build && npm start`;
+- Postgres gerenciado (Neon, Supabase, Railway) em `DATABASE_URL`. As migrações rodam sozinhas ao iniciar;
+- `SESSION_SECRET` com 32+ caracteres aleatórios e `SITE_URL` com o domínio (https).
+
+Em plataformas serverless (como a Vercel), o contador embutido não roda: use `WORKER_IN_PROCESS=false` e rode
+`npm run worker` em outro serviço.
+
+## Estrutura
+
+```
+src/app/            páginas (início, lojinha, ranking, conta, painel, extensão, termos, privacidade) e APIs
+src/components/     cabeçalho, rodapé, ícones e peças visuais
+src/lib/auth/       sessão e OAuth (Twitch, Kick, Google)
+src/lib/platforms/  APIs de cada plataforma (status da live, chat, webhook da Kick)
+src/lib/points/     contador de pontos, presença e regras
+src/lib/db/         esquema do banco (Drizzle) e conexão
+drizzle/            migrações SQL
+```

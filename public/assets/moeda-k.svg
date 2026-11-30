@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>Moeda rosa com K</title>
+  <defs>
+  <linearGradient id="edge" x1="0" x2="0" y1="0" y2="1">
+    <stop offset="0" stop-color="#b5135f"/>
+    <stop offset="1" stop-color="#5e0a34"/>
+  </linearGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffd0e6"/>
+    <stop offset=".25" stop-color="#ff6fb1"/>
+    <stop offset=".55" stop-color="#db1a78"/>
+    <stop offset=".8" stop-color="#9c0f55"/>
+    <stop offset="1" stop-color="#6b0b3c"/>
+  </linearGradient>
+  <radialGradient id="face" cx=".36" cy=".3" r=".85">
+    <stop offset="0" stop-color="#ffb3d7"/>
+    <stop offset=".5" stop-color="#ee3a8c"/>
+    <stop offset="1" stop-color="#b5135f"/>
+  </radialGradient>
+  <linearGradient id="recess" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#5e0a34" stop-opacity=".85"/>
+    <stop offset=".5" stop-color="#c0156a" stop-opacity=".2"/>
+    <stop offset="1" stop-color="#ffd0e6" stop-opacity=".8"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" x2="0" y1="0" y2="1">
+    <stop offset="0" stop-color="#fff6c2"/>
+    <stop offset=".35" stop-color="#ffd54a"/>
+    <stop offset=".7" stop-color="#f0a81c"/>
+    <stop offset="1" stop-color="#c77700"/>
+  </linearGradient>
+  <radialGradient id="ground" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#1a0010" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#1a0010" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+    <stop offset=".35" stop-color="#ffd6e9" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#ff6fb1" stop-opacity="0"/>
+  </radialGradient>
+    <clipPath id="coinFace"><circle r="22.5"/></clipPath>
+  </defs>
+  <style>
+    .tw { transform-box: fill-box; transform-origin: center; opacity: 0; animation: tw 3.2s ease-in-out infinite both; }
+    @keyframes tw {
+      0% { opacity: 0; transform: scale(.1) rotate(0deg); }
+      8% { opacity: 1; transform: scale(1.2) rotate(30deg); }
+      14% { opacity: 1; transform: scale(.9) rotate(45deg); }
+      19% { opacity: 1; transform: scale(1.05) rotate(55deg); }
+      26%, 100% { opacity: 0; transform: scale(.1) rotate(80deg); }
+    }
+    .glint { animation: glint 3.2s ease-in-out infinite; transform: translateX(-60px); }
+    @keyframes glint {
+      0%, 52% { transform: translateX(-60px); }
+      78%, 100% { transform: translateX(60px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tw, .glint { animation: none; }
+      .tw.base { opacity: 1; transform: none; }
+    }
+  </style>
+  
+  <g transform="translate(60.27,60.76) scale(1.66)">
+    <ellipse cx="4.5" cy="30" rx="26.13" ry="3.6" fill="url(#ground)"/>
+    <circle cx="4.5" cy="1.5" r="27.5" fill="url(#edge)" stroke="#43092a" stroke-width="3"/>
+    <circle cx="4.5" cy="1.5" r="25.9" fill="none" stroke="#43092a" stroke-opacity=".35" stroke-width="3.2" stroke-dasharray=".8 1.6"/>
+    <circle r="27.5" fill="url(#rim)" stroke="#43092a" stroke-width="3"/>
+    <circle r="25.9" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1"/>
+    <circle r="22.5" fill="url(#face)"/>
+    <circle r="21.9" fill="none" stroke="url(#recess)" stroke-width="1.8"/>
+    <g fill="#ffd6e9" opacity=".75"><circle cx="19.9" cy="0" r="0.6"/><circle cx="19.47" cy="4.14" r="0.6"/><circle cx="18.18" cy="8.09" r="0.6"/><circle cx="16.1" cy="11.7" r="0.6"/><circle cx="13.32" cy="14.79" r="0.6"/><circle cx="9.95" cy="17.23" r="0.6"/><circle cx="6.15" cy="18.93" r="0.6"/><circle cx="2.08" cy="19.79" r="0.6"/><circle cx="-2.08" cy="19.79" r="0.6"/><circle cx="-6.15" cy="18.93" r="0.6"/><circle cx="-9.95" cy="17.23" r="0.6"/><circle cx="-13.32" cy="14.79" r="0.6"/><circle cx="-16.1" cy="11.7" r="0.6"/><circle cx="-18.18" cy="8.09" r="0.6"/><circle cx="-19.47" cy="4.14" r="0.6"/><circle cx="-19.9" cy="0" r="0.6"/><circle cx="-19.47" cy="-4.14" r="0.6"/><circle cx="-18.18" cy="-8.09" r="0.6"/><circle cx="-16.1" cy="-11.7" r="0.6"/><circle cx="-13.32" cy="-14.79" r="0.6"/><circle cx="-9.95" cy="-17.23" r="0.6"/><circle cx="-6.15" cy="-18.93" r="0.6"/><circle cx="-2.08" cy="-19.79" r="0.6"/><circle cx="2.08" cy="-19.79" r="0.6"/><circle cx="6.15" cy="-18.93" r="0.6"/><circle cx="9.95" cy="-17.23" r="0.6"/><circle cx="13.32" cy="-14.79" r="0.6"/><circle cx="16.1" cy="-11.7" r="0.6"/><circle cx="18.18" cy="-8.09" r="0.6"/><circle cx="19.47" cy="-4.14" r="0.6"/></g>
+    <path transform="translate(-10,-11.94) scale(1.12)" d="M0,0 H6.4 V8.6 L12.6,0 H20 L11.6,11.4 L20.4,24 H13 L6.4,14.2 V24 H0 Z" fill="#4a0b2c" opacity=".55"/>
+    <path transform="translate(-11.2,-13.44) scale(1.12)" d="M0,0 H6.4 V8.6 L12.6,0 H20 L11.6,11.4 L20.4,24 H13 L6.4,14.2 V24 H0 Z" fill="url(#gold)" stroke="#5a3200" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke"/>
+    <path transform="translate(-11.2,-13.44) scale(1.12)" d="M1.4,1.4 H5 V9.5 M13.2,1.4 H17.4" fill="none" stroke="#fffbe0" stroke-opacity=".9" stroke-width="1.2" stroke-linecap="round"/>
+    <path transform="translate(-11.2,-13.44) scale(1.12)" d="M5.2,22.6 V15.2 M18,22.6 L12.8,15.4" fill="none" stroke="#9a5a00" stroke-opacity=".55" stroke-width="1" stroke-linecap="round"/>
+    <ellipse cx="-16.5" cy="-15.4" rx="3.4" ry="1.4" transform="rotate(-42 -16.5 -15.4)" fill="#fff" opacity=".75"/>
+    <circle cx="-10.45" cy="-20.9" r=".9" fill="#fff" opacity=".7"/>
+    
+    <g clip-path="url(#coinFace)">
+      <g transform="rotate(24)">
+        <g class="glint">
+          <rect x="-11" y="-33.5" width="14" height="67" fill="#fff" opacity=".3"/>
+          <rect x="-6" y="-33.5" width="5" height="67" fill="#fff" opacity=".75"/>
+        </g>
+      </g>
+    </g>
+  </g>
+  
+  <g class="tw base" style="animation-delay:0s">
+    <circle cx="99" cy="22" r="13.8" fill="url(#glow)"/>
+    <path d="M99,10 Q100.92,20.08 111,22 Q100.92,23.92 99,34 Q97.08,23.92 87,22 Q97.08,20.08 99,10 Z" fill="#fff" stroke="#ff8cc2" stroke-width="1.08" stroke-linejoin="round"/>
+  </g>
+  <g class="tw" style="animation-delay:0.4s">
+    <circle cx="30" cy="34" r="8.63" fill="url(#glow)"/>
+    <path d="M30,26.5 Q31.2,32.8 37.5,34 Q31.2,35.2 30,41.5 Q28.8,35.2 22.5,34 Q28.8,32.8 30,26.5 Z" fill="#fff" stroke="#ff8cc2" stroke-width="0.8" stroke-linejoin="round"/>
+  </g>
+  <g class="tw" style="animation-delay:0.8s">
+    <circle cx="86" cy="46" r="8.05" fill="url(#glow)"/>
+    <path d="M86,39 Q87.12,44.88 93,46 Q87.12,47.12 86,53 Q84.88,47.12 79,46 Q84.88,44.88 86,39 Z" fill="#fff" stroke="#ff8cc2" stroke-width="0.8" stroke-linejoin="round"/>
+  </g>
+  <g class="tw" style="animation-delay:1.2s">
+    <circle cx="110" cy="74" r="8.63" fill="url(#glow)"/>
+    <path d="M110,66.5 Q111.2,72.8 117.5,74 Q111.2,75.2 110,81.5 Q108.8,75.2 102.5,74 Q108.8,72.8 110,66.5 Z" fill="#fff" stroke="#ff8cc2" stroke-width="0.8" stroke-linejoin="round"/>
+  </g>
+  <g class="tw" style="animation-delay:1.6s">
+    <circle cx="40" cy="92" r="8.05" fill="url(#glow)"/>
+    <path d="M40,85 Q41.12,90.88 47,92 Q41.12,93.12 40,99 Q38.88,93.12 33,92 Q38.88,90.88 40,85 Z" fill="#fff" stroke="#ff8cc2" stroke-width="0.8" stroke-linejoin="round"/>
+  </g>
+  <g class="tw base" style="animation-delay:2s">
+    <circle cx="16" cy="66" r="7.47" fill="url(#glow)"/>
+    <path d="M16,59.5 Q17.04,64.96 22.5,66 Q17.04,67.04 16,72.5 Q14.96,67.04 9.5,66 Q14.96,64.96 16,59.5 Z" fill="#fff" stroke="#ff8cc2" stroke-width="0.8" stroke-linejoin="round"/>
+  </g>
+  <g class="tw" style="animation-delay:2.4s">
+    <circle cx="88" cy="102" r="8.63" fill="url(#glow)"/>
+    <path d="M88,94.5 Q89.2,100.8 95.5,102 Q89.2,103.2 88,109.5 Q86.8,103.2 80.5,102 Q86.8,100.8 88,94.5 Z" fill="#fff" stroke="#ff8cc2" stroke-width="0.8" stroke-linejoin="round"/>
+  </g>
+  <g class="tw base" style="animation-delay:2.8s">
+    <circle cx="62" cy="16" r="6.9" fill="url(#glow)"/>
+    <path d="M62,10 Q62.96,15.04 68,16 Q62.96,16.96 62,22 Q61.04,16.96 56,16 Q61.04,15.04 62,10 Z" fill="#fff" stroke="#ff8cc2" stroke-width="0.8" stroke-linejoin="round"/>
+  </g>
+</svg>

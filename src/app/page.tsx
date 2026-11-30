@@ -1,69 +1,184 @@
 import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
+import { Heart, KickIcon, Sparkle, TwitchIcon, YoutubeIcon } from "@/components/icons";
+import { LiveNow, LiveNowSkeleton } from "@/components/live-now";
+import { Avatar, EmptyState, ItemIcon, Points, SectionTitle, Skeleton, formatHours } from "@/components/ui";
+import { STREAMER_NAME } from "@/lib/config";
+import { getLeaderboard, getStoreItems } from "@/lib/queries";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="space-y-20">
+      <Hero />
+
+      <section aria-labelledby="como-funciona">
+        <SectionTitle>
+          <span id="como-funciona">Como funciona</span>
+        </SectionTitle>
+        <ol className="grid gap-4 md:grid-cols-3">
+          {[
+            {
+              n: "1",
+              title: "Conecte suas contas",
+              text: "Entre com a Twitch, a Kick ou o YouTube e conecte as outras. Vale conectar as três!",
+            },
+            {
+              n: "2",
+              title: "Assista onde preferir",
+              text: "Cada minuto de live vira Kruso Points, não importa a plataforma. As horas das três somam juntas.",
+            },
+            {
+              n: "3",
+              title: "Troque na lojinha",
+              text: "Use seus Kruso Points para resgatar recompensas especiais. A streamer recebe o pedido na hora.",
+            },
+          ].map((step) => (
+            <li key={step.n} className="card relative overflow-hidden">
+              <span className="absolute -right-3 -top-6 font-display text-8xl font-bold text-blush-400/10" aria-hidden="true">
+                {step.n}
+              </span>
+              <h3 className="mb-2 text-xl font-semibold text-blush-100">{step.title}</h3>
+              <p className="text-ink-300">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 text-sm text-ink-400">
+          Na Twitch, conta quem está com o chat da live aberto. Na Kick e no YouTube, conta quem conversa no chat. Em breve, a{" "}
+          <Link href="/extensao" className="text-blush-300 underline underline-offset-2">
+            extensão
+          </Link>{" "}
+          vai contar também quem assiste quietinho nas três.
+        </p>
+      </section>
+
+      <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+        <section aria-labelledby="lojinha">
+          <SectionTitle action={<Link href="/loja" className="btn btn-ghost text-sm">Ver tudo →</Link>}>
+            <span id="lojinha">Na lojinha</span>
+          </SectionTitle>
+          <Suspense fallback={<div className="grid gap-3 sm:grid-cols-2"><Skeleton className="h-28" /><Skeleton className="h-28" /></div>}>
+            <StorePreview />
+          </Suspense>
+        </section>
+
+        <section aria-labelledby="ranking">
+          <SectionTitle action={<Link href="/ranking" className="btn btn-ghost text-sm">Ranking →</Link>}>
+            <span id="ranking">Quem mais assistiu</span>
+          </SectionTitle>
+          <Suspense fallback={<Skeleton className="h-64" />}>
+            <TopViewers />
+          </Suspense>
+        </section>
+      </div>
+
+      <ExtensionPromo />
     </div>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="relative grid items-center gap-10 md:grid-cols-[1.25fr_1fr]">
+      <div>
+        <p className="chip mb-5">
+          <Sparkle className="size-3.5" /> comunidade da {STREAMER_NAME}
+        </p>
+        <h1 className="text-5xl font-semibold leading-[1.05] text-blush-50 sm:text-6xl">
+          Assista, junte <span className="text-blush-300">Kruso Points</span> e troque por mimos{" "}
+          <Heart className="inline size-10 -translate-y-1 text-blush-400" />
+        </h1>
+        <p className="mt-5 max-w-xl text-lg text-ink-300">
+          Cada minuto que você passa nas lives da {STREAMER_NAME}, na Twitch, na Kick ou no YouTube, vira Kruso Points para usar na
+          lojinha.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Link href="/conta" className="btn btn-primary px-6 py-3 text-base">
+            Conectar minhas contas
+          </Link>
+          <Link href="/loja" className="btn btn-soft px-6 py-3 text-base">
+            Ver a lojinha
+          </Link>
+        </div>
+        <div className="mt-6 flex items-center gap-3 text-ink-400">
+          <TwitchIcon className="size-5" />
+          <KickIcon className="size-5" />
+          <YoutubeIcon className="size-5" />
+          <span className="text-sm">as horas das três plataformas somam juntas</span>
+        </div>
+      </div>
+
+      <div className="relative mx-auto">
+        <div className="absolute inset-0 -z-10 rounded-full bg-blush-500/40 blur-3xl" aria-hidden="true" />
+        <div className="animate-float rounded-full bg-linear-to-br from-blush-300 via-blush-500 to-blush-700 p-1.5 shadow-[0_30px_80px_-20px_rgb(219_26_120/.85)]">
+          <Image src="/camila.jpg" alt={STREAMER_NAME} width={256} height={256} priority className="size-52 rounded-full bg-ink-900 sm:size-64" />
+        </div>
+        <Sparkle className="absolute -left-4 top-6 size-8 text-blush-200" />
+        <Heart className="absolute -right-2 bottom-10 size-7 rotate-12 text-blush-400" />
+        <Sparkle className="absolute bottom-0 left-8 size-5 text-blush-300" />
+      </div>
+
+      <div className="md:col-span-2">
+        <Suspense fallback={<LiveNowSkeleton />}>
+          <LiveNow />
+        </Suspense>
+      </div>
+    </section>
+  );
+}
+
+async function StorePreview() {
+  const items = (await getStoreItems()).slice(0, 4);
+  if (!items.length) return <EmptyState emoji="🎀">A lojinha está sendo arrumada. Volte logo!</EmptyState>;
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2">
+      {items.map((item) => (
+        <li key={item.id}>
+          <Link href="/loja" className="card flex h-full items-center gap-4 p-4 transition hover:-translate-y-0.5">
+            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-blush-500/15"><ItemIcon item={item} size={34} /></span>
+            <span className="min-w-0">
+              <span className="block truncate font-bold text-blush-50">{item.name}</span>
+              <Points value={item.cost} className="text-sm text-blush-200" />
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function TopViewers() {
+  const top = await getLeaderboard(5);
+  if (!top.length) return <EmptyState emoji="🏆">O ranking começa na próxima live!</EmptyState>;
+  return (
+    <ol className="card space-y-1 p-3">
+      {top.map((u, i) => (
+        <li key={u.id} className="flex items-center gap-3 rounded-2xl px-3 py-2 odd:bg-ink-950/30">
+          <span className="w-6 text-center font-display font-semibold text-blush-300">{["🥇", "🥈", "🥉"][i] ?? i + 1}</span>
+          <Avatar src={u.avatarUrl} name={u.displayName} size={32} />
+          <span className="min-w-0 flex-1 truncate font-semibold">{u.displayName}</span>
+          <span className="text-sm tabular-nums text-ink-300">{formatHours(u.minutes)}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function ExtensionPromo() {
+  return (
+    <section className="card relative flex flex-col items-start gap-5 overflow-hidden p-8 md:flex-row md:items-center">
+      <div className="absolute -right-10 -top-10 size-48 rounded-full bg-blush-400/15 blur-2xl" aria-hidden="true" />
+      <span className="grid size-16 shrink-0 place-items-center rounded-3xl bg-blush-400/15 text-4xl">🔔</span>
+      <div className="flex-1">
+        <h2 className="text-2xl font-semibold text-blush-50">Alerta de Live, a extensão</h2>
+        <p className="mt-1 max-w-2xl text-ink-300">
+          Avisa e abre a live assim que ela começa. Em breve, conectada à sua conta, ela também vai somar os minutos de quem
+          assiste sem falar no chat.
+        </p>
+      </div>
+      <Link href="/extensao" className="btn btn-primary">
+        Conhecer a extensão
+      </Link>
+    </section>
   );
 }

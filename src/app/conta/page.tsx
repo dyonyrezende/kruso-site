@@ -1,0 +1,189 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { PlatformIcon } from "@/components/icons";
+import { Avatar, EmptyState, Flash, Points, SectionTitle, Skeleton, formatHours, param } from "@/components/ui";
+import { requireUser } from "@/lib/auth/session";
+import { PLATFORMS, PLATFORM_INFO } from "@/lib/config";
+import { getUserOverview } from "@/lib/queries";
+import { deleteAccountAction, logoutAction, revokeExtensionAction, unlinkAction } from "./actions";
+
+export const metadata: Metadata = { title: "Minha conta" };
+
+const dateFmt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+
+const STATUS_LABEL = {
+  pending: { text: "aguardando", cls: "bg-amber-300/15 text-amber-200" },
+  delivered: { text: "entregue", cls: "bg-emerald-300/15 text-emerald-200" },
+  refunded: { text: "devolvido", cls: "bg-ink-700 text-ink-300" },
+} as const;
+
+export default function ContaPage({ searchParams }: PageProps<"/conta">) {
+  return (
+    <Suspense fallback={<div className="space-y-6"><Skeleton className="h-40" /><Skeleton className="h-64" /></div>}>
+      <Account searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Account({ searchParams }: { searchParams: PageProps<"/conta">["searchParams"] }) {
+  const user = await requireUser("/conta");
+  const sp = await searchParams;
+  const data = await getUserOverview(user.id);
+  const totalMinutes = data.totalMinutes;
+  const linked = new Map(data.accounts.map((a) => [a.platform, a]));
+
+  return (
+    <div className="space-y-10">
+      <Flash ok={param(sp, "ok")} erro={param(sp, "erro")} detalhe={param(sp, "detalhe")} />
+
+      <section className="card flex flex-col gap-6 p-7 sm:flex-row sm:items-center">
+        <Avatar src={user.avatarUrl} name={user.displayName} size={88} className="ring-4 ring-blush-300/30" />
+        <div className="flex-1">
+          <p className="text-sm font-bold uppercase tracking-[0.18em] text-blush-400">minha conta</p>
+          <h1 className="text-3xl font-semibold sm:text-4xl">{user.displayName}</h1>
+          <p className="mt-1 text-ink-300">{formatHours(totalMinutes)} de live assistidas no total</p>
+        </div>
+        <div className="rounded-3xl bg-blush-400/10 px-6 py-4 text-center">
+          <p className="text-sm font-bold text-blush-200">seus Kruso Points</p>
+          <Points value={user.points} className="text-4xl text-blush-50" />
+          <Link href="/loja" className="mt-2 block text-sm font-bold text-blush-300 underline-offset-2 hover:underline">
+            Ir para a lojinha →
+          </Link>
+        </div>
+      </section>
+
+      <section aria-labelledby="contas">
+        <SectionTitle>
+          <span id="contas">Contas conectadas</span>
+        </SectionTitle>
+        <p className="-mt-2 mb-4 text-ink-300">Conecte as três para somar as horas de todas as plataformas.</p>
+        <ul className="grid gap-4 md:grid-cols-3">
+          {PLATFORMS.map((p) => {
+            const acc = linked.get(p);
+            return (
+              <li key={p} className={`card flex flex-col gap-4 ${acc ? "" : "border-dashed"}`}>
+                <div className="flex items-center gap-3">
+                  <span className="grid size-10 place-items-center rounded-2xl bg-ink-950/60" style={{ color: PLATFORM_INFO[p].accent }}>
+                    <PlatformIcon platform={p} className="size-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-bold">{PLATFORM_INFO[p].name}</p>
+                    <p className="truncate text-sm text-ink-300">{acc ? acc.displayName : "não conectada"}</p>
+                  </div>
+                  <span className="ml-auto text-sm font-bold tabular-nums text-blush-200">{formatHours(data.minutes[p])}</span>
+                </div>
+                {acc ? (
+                  <form action={unlinkAction} className="mt-auto">
+                    <input type="hidden" name="platform" value={p} />
+                    <button className="btn btn-ghost w-full text-sm" disabled={linked.size <= 1}>
+                      Desconectar
+                    </button>
+                  </form>
+                ) : (
+                  <a href={`/api/auth/${p}?intent=link&next=/conta`} className="btn btn-primary mt-auto">
+                    Conectar {PLATFORM_INFO[p].name}
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <div className="grid gap-10 lg:grid-cols-2">
+        <section aria-labelledby="resgates">
+          <SectionTitle>
+            <span id="resgates">Meus resgates</span>
+          </SectionTitle>
+          {data.redemptions.length ? (
+            <ul className="card divide-y divide-blush-200/10 p-2">
+              {data.redemptions.map((r) => (
+                <li key={r.id} className="flex items-center gap-3 px-3 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{r.itemName}</p>
+                    <p className="text-xs text-ink-400">{dateFmt.format(r.createdAt)}</p>
+                  </div>
+                  <span className={`chip ${STATUS_LABEL[r.status].cls}`}>{STATUS_LABEL[r.status].text}</span>
+                  <Points value={r.cost} className="text-sm text-ink-300" />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState emoji="🎁">Você ainda não resgatou nada.</EmptyState>
+          )}
+        </section>
+
+        <section aria-labelledby="historico">
+          <SectionTitle>
+            <span id="historico">Histórico de Kruso Points</span>
+          </SectionTitle>
+          {data.ledger.length ? (
+            <ul className="card divide-y divide-blush-200/10 p-2">
+              {data.ledger.map((l) => (
+                <li key={l.id} className="flex items-center gap-3 px-3 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{l.description}</p>
+                    <p className="text-xs text-ink-400">{dateFmt.format(l.updatedAt)}</p>
+                  </div>
+                  <span className={`font-display font-semibold tabular-nums ${l.amount >= 0 ? "text-blush-300" : "text-ink-300"}`}>
+                    {l.amount >= 0 ? "+" : ""}
+                    {l.amount.toLocaleString("pt-BR")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState emoji="⏳">Seus Kruso Points aparecem aqui a partir da próxima live.</EmptyState>
+          )}
+        </section>
+      </div>
+
+      <section aria-labelledby="extensao">
+        <SectionTitle>
+          <span id="extensao">Extensão conectada</span>
+        </SectionTitle>
+        {data.extensionTokens.length ? (
+          <ul className="card divide-y divide-blush-200/10 p-2">
+            {data.extensionTokens.map((t) => (
+              <li key={t.id} className="flex flex-wrap items-center gap-3 px-3 py-3">
+                <span className="text-xl">🔔</span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{t.label}</p>
+                  <p className="text-xs text-ink-400">
+                    conectada em {dateFmt.format(t.createdAt)}
+                    {t.lastUsedAt ? ` • último sinal ${dateFmt.format(t.lastUsedAt)}` : ""}
+                  </p>
+                </div>
+                <form action={revokeExtensionAction}>
+                  <input type="hidden" name="id" value={t.id} />
+                  <button className="btn btn-ghost text-sm">Desconectar</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState emoji="🔔">
+            Nenhuma extensão conectada. <Link href="/extensao" className="text-blush-300 underline">Saiba como a extensão ajuda a somar Kruso Points</Link>.
+          </EmptyState>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-4 border-t border-blush-200/10 pt-8 sm:flex-row sm:items-start sm:justify-between">
+        <form action={logoutAction}>
+          <button className="btn btn-soft">Sair da conta</button>
+        </form>
+        <details className="max-w-md rounded-3xl border border-rose-400/20 p-4 text-sm">
+          <summary className="cursor-pointer font-bold text-rose-200">Excluir minha conta</summary>
+          <p className="mt-3 text-ink-300">
+            Apaga seu perfil, contas conectadas, horas, Kruso Points e resgates. Não dá para desfazer. Digite <b>EXCLUIR</b> para confirmar.
+          </p>
+          <form action={deleteAccountAction} className="mt-3 flex gap-2">
+            <input name="confirm" className="input" placeholder="EXCLUIR" aria-label="Confirmação" autoComplete="off" />
+            <button className="btn btn-danger">Excluir</button>
+          </form>
+        </details>
+      </section>
+    </div>
+  );
+}
