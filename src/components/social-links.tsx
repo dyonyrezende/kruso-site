@@ -21,7 +21,6 @@ export function SocialLinks({ compact = false, className = "" }: { compact?: boo
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            title={`${label} (abre em outra aba)`}
             aria-label={compact ? label : undefined}
             className={
               compact

@@ -58,7 +58,6 @@ function SupportButton() {
       href={SUPPORT_URL}
       target="_blank"
       rel="noopener noreferrer"
-      title="Apoie a live pelo LivePix (abre em outra aba)"
       className="btn btn-primary btn-support shrink-0 px-3 py-2 text-sm sm:px-4"
     >
       <Heart className="size-4 animate-heartbeat" />
