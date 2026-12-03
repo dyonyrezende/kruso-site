@@ -9,7 +9,7 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
           <p className="font-display text-lg text-blush-100">
-            Feito com <Heart className="inline size-4 -translate-y-px text-blush-400" /> pela comunidade da {STREAMER_NAME}
+            Feito com <Heart className="inline size-4 -translate-y-px text-blush-400" /> para a comunidade da {STREAMER_NAME}
           </p>
           <SocialLinks compact className="mt-3" />
         </div>
