@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { ADMIN_ACCOUNTS, type Platform } from "@/lib/config";
+import { ADMIN_ACCOUNTS, PLATFORMS, type Platform } from "@/lib/config";
 import { getDb, schema } from "@/lib/db";
 import type { Identity } from "@/lib/auth/providers";
 
@@ -82,7 +82,8 @@ export async function unlinkAccount(userId: string, platform: Platform) {
   const db = await getDb();
   const linked = await db.select({ platform: schema.accounts.platform }).from(schema.accounts).where(eq(schema.accounts.userId, userId));
   if (!linked.some((a) => a.platform === platform)) return;
-  if (linked.length <= 1) throw new AccountError("ultima_conta");
+  // Só as plataformas em uso servem para entrar.
+  if (linked.filter((a) => PLATFORMS.includes(a.platform)).length <= 1) throw new AccountError("ultima_conta");
   await db.delete(schema.accounts).where(and(eq(schema.accounts.userId, userId), eq(schema.accounts.platform, platform)));
   await db.delete(schema.presence).where(and(eq(schema.presence.userId, userId), eq(schema.presence.platform, platform)));
 }

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui";
 import { EXTENSION_STORE_URL, STREAMER_NAME } from "@/lib/config";
+import { CHAT_PLATFORMS, platformList } from "@/lib/platform-text";
 
 export const metadata: Metadata = {
   title: "Extensão Alerta de Live",
@@ -62,14 +63,14 @@ export default function ExtensaoPage() {
           Kruso Points de quem assiste quietinho
         </h2>
         <p className="mt-2 max-w-3xl text-ink-300">
-          A Kick e o YouTube só mostram quem conversa no chat. Com a extensão conectada à sua conta do site, cada minuto em
+          Sem a extensão, {platformList("em", "e", CHAT_PLATFORMS)} só conta quem conversa no chat. Com a extensão conectada à sua conta do site, cada minuto em
           que a live estiver tocando no seu navegador vale Kruso Points, mesmo sem falar no chat.
         </p>
         <ol className="mt-6 grid gap-3 sm:grid-cols-3">
           {[
             <>Na extensão, abra as configurações (engrenagem) e clique em <b className="text-blush-100">Conectar ao site</b>.</>,
             <>Entre no site com sua conta e clique em <b className="text-blush-100">Autorizar</b>.</>,
-            <>Dê play na live, na Twitch, na Kick ou no YouTube. O ícone da extensão mostra quando está contando.</>,
+            <>Dê play na live, {platformList("em", "ou")}. O ícone da extensão mostra quando está contando.</>,
           ].map((step, i) => (
             <li key={i} className="flex gap-3 rounded-2xl bg-ink-950/40 p-4 text-sm text-ink-300">
               <span className="grid size-7 shrink-0 place-items-center rounded-full bg-blush-500 font-display font-bold text-white">

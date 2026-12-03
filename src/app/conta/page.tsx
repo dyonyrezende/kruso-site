@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PlatformIcon } from "@/components/icons";
+import { LiveBalance } from "@/components/live-balance";
 import { Avatar, EmptyState, Flash, Points, SectionTitle, Skeleton, formatHours, param } from "@/components/ui";
 import { requireUser } from "@/lib/auth/session";
 import { PLATFORMS, PLATFORM_INFO } from "@/lib/config";
+import { PLATFORM_COUNT } from "@/lib/platform-text";
 import { getUserOverview } from "@/lib/queries";
 import { deleteAccountAction, logoutAction, revokeExtensionAction, unlinkAction } from "./actions";
 
@@ -31,7 +33,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/conta">["se
   const sp = await searchParams;
   const data = await getUserOverview(user.id);
   const totalMinutes = data.totalMinutes;
-  const linked = new Map(data.accounts.map((a) => [a.platform, a]));
+  const linked = new Map(data.accounts.filter((a) => PLATFORMS.includes(a.platform)).map((a) => [a.platform, a]));
 
   return (
     <div className="space-y-10">
@@ -46,7 +48,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/conta">["se
         </div>
         <div className="rounded-3xl bg-blush-400/10 px-6 py-4 text-center">
           <p className="text-sm font-bold text-blush-200">seus Kruso Points</p>
-          <Points value={user.points} className="text-4xl text-blush-50" />
+          <LiveBalance points={user.points} at={user.readAt} refreshPage className="text-4xl text-blush-50" />
           <Link href="/loja" className="mt-2 block text-sm font-bold text-blush-300 underline-offset-2 hover:underline">
             Ir para a lojinha →
           </Link>
@@ -57,8 +59,8 @@ async function Account({ searchParams }: { searchParams: PageProps<"/conta">["se
         <SectionTitle>
           <span id="contas">Contas conectadas</span>
         </SectionTitle>
-        <p className="-mt-2 mb-4 text-ink-300">Conecte as três para somar as horas de todas as plataformas.</p>
-        <ul className="grid gap-4 md:grid-cols-3">
+        <p className="-mt-2 mb-4 text-ink-300">Conecte as {PLATFORM_COUNT} plataformas para somar as horas.</p>
+        <ul className={`grid gap-4 ${PLATFORMS.length > 2 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           {PLATFORMS.map((p) => {
             const acc = linked.get(p);
             return (

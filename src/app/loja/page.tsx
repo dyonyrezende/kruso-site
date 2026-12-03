@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { LiveBalance } from "@/components/live-balance";
 import { EmptyState, ItemIcon, PageHeader, Points, Skeleton } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getStoreItems } from "@/lib/queries";
@@ -38,7 +39,7 @@ async function Store() {
         {user ? (
           <>
             <span className="text-ink-300">Seu saldo:</span>
-            <Points value={user.points} className="text-2xl text-blush-50" />
+            <LiveBalance points={user.points} at={user.readAt} refreshPage className="text-2xl text-blush-50" />
             <Link href="/conta" className="btn btn-ghost ml-auto text-sm">
               Ver histórico
             </Link>

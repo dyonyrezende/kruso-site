@@ -1,5 +1,5 @@
-// Status público da live nas três plataformas. Usado pela extensão para saber o que conferir:
-// a Twitch e a Kick pelo canal, o YouTube pelo ID do vídeo da live (videoId).
+// Status público da live nas plataformas em uso. Usado pela extensão para saber o que conferir:
+// a Twitch e a Kick pelo canal, o YouTube (se estiver ligado) pelo ID do vídeo da live (videoId).
 import { connection } from "next/server";
 import { PLATFORMS, PLATFORM_INFO } from "@/lib/config";
 import { getLiveStatuses } from "@/lib/queries";

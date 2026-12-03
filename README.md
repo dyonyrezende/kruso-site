@@ -1,8 +1,12 @@
 # Cantinho da camilakruso
 
-Site da comunidade: quem assiste às lives na **Twitch**, na **Kick** ou no **YouTube** ganha **Kruso Points** (a moeda
+Site da comunidade: quem assiste às lives na **Twitch** ou na **Kick** ganha **Kruso Points** (a moeda
 do site, com o ícone da moeda K em `public/assets/moeda-k.svg`) por minuto assistido e troca na **lojinha**. Também hospeda as páginas da extensão **Alerta de Live**, incluindo a política de
 privacidade usada na Chrome Web Store (`/extensao/privacidade`).
+
+O **YouTube está pronto, mas desligado por enquanto**. Para religar, acrescente `"youtube"` em `PLATFORMS`
+([src/lib/config.ts](src/lib/config.ts)), preencha as chaves do Google e religue também na extensão. Login, contagem,
+painel e textos acompanham; as páginas `/extensao/privacidade` e `privacy/privacy.html` precisam ser revistas à mão.
 
 Next.js 16 (App Router, Cache Components) + TypeScript + Tailwind CSS 4 + Postgres (Drizzle ORM).
 
@@ -17,8 +21,8 @@ Abra http://localhost:3000. Não precisa configurar nada para testar:
 
 - o banco é um Postgres embutido (PGlite) gravado em `.data/pglite` (apague a pasta para começar do zero);
 - em **Entrar** aparecem os botões "Entrar como viewer/streamer de teste";
-- no **Painel** (streamer de teste) há a seção **Testes**: criar itens de exemplo, ligar uma live simulada nas três
-  plataformas e simular 10 minutos assistindo.
+- no **Painel** (streamer de teste) há a seção **Testes**: criar itens de exemplo, ligar uma live simulada nas
+  plataformas em uso e simular 10 minutos assistindo.
 
 Para usar o login de verdade e contar as lives reais, copie `.env.example` para `.env.local` e preencha as chaves
 (passo a passo abaixo).
@@ -39,9 +43,9 @@ Uma vez por minuto o contador ([src/lib/points/engine.ts](src/lib/points/engine.
 2. junta quem estava presente naquele minuto:
    - **Twitch**: a lista de quem está conectado ao chat (`Get Chatters`), que inclui quem assiste sem falar. Precisa
      da conta da streamer ou de uma moderadora conectada no painel;
-   - **Kick** e **YouTube**: essas plataformas não informam quem está assistindo. Quem manda mensagem no chat conta como
+   - **Kick** (e **YouTube**, se ligado): essas plataformas não informam quem está assistindo. Quem manda mensagem no chat conta como
      presente por N minutos (padrão 10, ajustável no painel). Kick por webhook, YouTube lendo o chat da live;
-   - **Extensão** (as três plataformas): com a extensão conectada à conta, ela avisa de minuto em minuto em quais
+   - **Extensão** (todas as plataformas): com a extensão conectada à conta, ela avisa de minuto em minuto em quais
      plataformas a live está tocando (ver "Extensão" abaixo);
 3. soma 1 minuto em cada plataforma onde a pessoa estava (para mostrar as horas por plataforma) e dá os pontos
    **uma vez por minuto**: assistir em duas plataformas ao mesmo tempo não conta em dobro. O ranking e o total da
@@ -68,7 +72,7 @@ Troque `SITE_URL` pelo endereço do site (em desenvolvimento, `http://localhost:
    sozinho nos eventos de chat. A Kick cancela a inscrição se o webhook falhar por mais de um dia: nesse caso,
    conecte o canal de novo.
 
-**YouTube** ([console.cloud.google.com](https://console.cloud.google.com))
+**YouTube** (desligado por enquanto) ([console.cloud.google.com](https://console.cloud.google.com))
 1. Crie um projeto, ative a **YouTube Data API v3** e configure a tela de consentimento OAuth.
 2. Crie um **ID do cliente OAuth** (Aplicativo da Web) com o URI de redirecionamento
    `SITE_URL/api/auth/youtube/callback`.
@@ -97,15 +101,15 @@ A partir da versão 1.6, a extensão soma o tempo de quem assiste sem falar no c
    A pessoa autoriza e a extensão recebe `#token=ck_...&state=...`. Coloque os IDs da extensão (o da loja e o da
    instalação manual, que o build da extensão mostra) em `EXTENSION_IDS`: sem eles, em produção, a conexão é recusada.
    Em desenvolvimento, sem `EXTENSION_IDS`, qualquer ID é aceito.
-2. `GET SITE_URL/api/live`: status das três lives. No YouTube vem o `videoId` da live, que a extensão usa para
+2. `GET SITE_URL/api/live`: status das lives nas plataformas em uso. No YouTube (se ligado) vem o `videoId` da live, que a extensão usa para
    reconhecer a aba certa (a Twitch e a Kick são reconhecidas pelo canal).
 3. **Sinal de presença**: uma vez por minuto, só com a live **tocando** numa aba (vídeo não pausado e com o tempo
    avançando): `POST SITE_URL/api/extensao/heartbeat` com `Authorization: Bearer ck_...` e
-   `{ "platforms": ["twitch", "kick", "youtube"] }` (só as que estão tocando). O site só conta as que estão ao vivo.
+   `{ "platforms": ["twitch", "kick"] }` (só as que estão tocando). O site só conta as que estão em uso e ao vivo.
 4. `GET SITE_URL/api/extensao/me` devolve nome, foto e Kruso Points para mostrar no popup.
 5. `DELETE SITE_URL/api/extensao/me`: a extensão desconectou; o token deixa de valer.
 
-Com a live simulada do painel, o vídeo do YouTube é `aoVivoTeste` (`youtube.com/watch?v=aoVivoTeste`).
+Com a live simulada do painel, o vídeo do YouTube (se ligado) é `aoVivoTeste` (`youtube.com/watch?v=aoVivoTeste`).
 
 ## Publicar o site
 

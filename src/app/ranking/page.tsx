@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Avatar, EmptyState, PageHeader, Skeleton, formatHours } from "@/components/ui";
+import { platformList } from "@/lib/platform-text";
 import { getLeaderboard } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Ranking" };
@@ -9,7 +10,7 @@ export default function RankingPage() {
   return (
     <>
       <PageHeader eyebrow="ranking" title="Quem mais assistiu 🏆">
-        Soma das horas assistidas na Twitch, na Kick e no YouTube, desde o começo.
+        Soma das horas assistidas {platformList("em", "e")}, desde o começo.
       </PageHeader>
       <Suspense fallback={<Skeleton className="h-[480px]" />}>
         <Leaderboard />

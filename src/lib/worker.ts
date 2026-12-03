@@ -2,6 +2,7 @@
 // Roda dentro do servidor do Next (src/instrumentation.ts) ou separado com "npm run worker".
 
 import { eq } from "drizzle-orm";
+import { YOUTUBE_ENABLED } from "@/lib/config";
 import { getDb, schema } from "@/lib/db";
 import { runTick } from "@/lib/points/engine";
 import { recordChatPresence } from "@/lib/points/presence";
@@ -20,7 +21,10 @@ export function startWorker() {
   const tick = async () => {
     try {
       const result = await runTick();
-      if (result.status === "ok") console.log(`[pontos] minuto contado: ${result.viewers} pessoa(s) assistindo`);
+      if (result.status === "ok") {
+        const chat = result.twitchChatters === null ? "" : ` (${result.twitchChatters} no chat da Twitch)`;
+        console.log(`[pontos] minuto contado: ${result.viewers} pessoa(s) assistindo${chat}`);
+      }
     } catch (err) {
       console.error("[pontos] falha no minuto:", err);
     }
@@ -32,7 +36,7 @@ export function startWorker() {
     setInterval(tick, 60_000);
   }, delay);
 
-  pollYoutube({ chatId: null, pageToken: null });
+  if (YOUTUBE_ENABLED) pollYoutube({ chatId: null, pageToken: null });
 }
 
 type ChatState = { chatId: string | null; pageToken: string | null };

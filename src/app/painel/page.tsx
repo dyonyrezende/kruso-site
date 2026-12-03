@@ -5,6 +5,7 @@ import { Avatar, EmptyState, Flash, ItemIcon, PageHeader, Points, SectionTitle, 
 import { requireAdmin } from "@/lib/auth/session";
 import { isConfigured } from "@/lib/auth/providers";
 import { DEV_TOOLS, PLATFORMS, PLATFORM_INFO, type Platform } from "@/lib/config";
+import { CHAT_PLATFORMS, PLATFORM_COUNT, platformList } from "@/lib/platform-text";
 import { getSettings } from "@/lib/points/settings";
 import { getAdminOverview, getLiveStatuses, getStoreItems, searchUsers, type StoreItem } from "@/lib/queries";
 import {
@@ -76,7 +77,7 @@ async function Panel({ searchParams }: { searchParams: PageProps<"/painel">["sea
         <SectionTitle>
           <span id="canais">Canais e contagem</span>
         </SectionTitle>
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className={`grid gap-4 ${PLATFORMS.length > 2 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           {PLATFORMS.map((p) => {
             const conn = connections.get(p);
             const s = live[p];
@@ -92,6 +93,9 @@ async function Panel({ searchParams }: { searchParams: PageProps<"/painel">["sea
                   </span>
                 </div>
                 <p className="text-sm text-ink-300">{CONNECTION_HELP[p]}</p>
+                {!conn && isConfigured(p) && (
+                  <p className="text-xs text-amber-200">Canal não conectado: ninguém ganha Kruso Points pelo chat {platformList("de", "e", [p])}.</p>
+                )}
                 {s?.error && <p className="text-xs text-amber-200">Status: {s.error}</p>}
                 {conn?.lastError && <p className="text-xs text-rose-200">Conexão: {conn.lastError}</p>}
                 <div className="mt-auto">
@@ -207,7 +211,7 @@ async function Panel({ searchParams }: { searchParams: PageProps<"/painel">["sea
               <p className="mt-1 text-xs text-ink-400">Assistir em duas plataformas ao mesmo tempo não conta em dobro.</p>
             </div>
             <div>
-              <label className="label" htmlFor="chatWindowMinutes">Uma mensagem no chat (Kick/YouTube) conta presença por</label>
+              <label className="label" htmlFor="chatWindowMinutes">Uma mensagem no chat ({CHAT_PLATFORMS.map((p) => PLATFORM_INFO[p].name).join("/")}) conta presença por</label>
               <div className="flex items-center gap-2">
                 <input id="chatWindowMinutes" name="chatWindowMinutes" type="number" min={1} max={60} defaultValue={settings.chatWindowMinutes} className="input w-28" />
                 <span className="text-ink-300">minutos</span>
@@ -250,7 +254,7 @@ async function Panel({ searchParams }: { searchParams: PageProps<"/painel">["sea
         <section aria-labelledby="testes" className="rounded-[1.75rem] border border-dashed border-amber-300/30 p-6">
           <h2 id="testes" className="mb-1 text-xl font-semibold text-amber-100">Testes (só em desenvolvimento)</h2>
           <p className="mb-4 text-sm text-ink-300">
-            Live simulada: <b>{settings.simulateLive ? "ligada" : "desligada"}</b>. Com ela ligada, as três plataformas aparecem ao vivo.
+            Live simulada: <b>{settings.simulateLive ? "ligada" : "desligada"}</b>. Com ela ligada, as {PLATFORM_COUNT} plataformas aparecem ao vivo.
           </p>
           <div className="flex flex-wrap gap-2">
             <form action={devToggleLiveAction}>

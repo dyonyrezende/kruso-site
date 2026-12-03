@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { STREAMER_NAME } from "@/lib/config";
+import { STREAMER_NAME, SUPPORT_URL } from "@/lib/config";
+import { Heart } from "./icons";
 import { UserMenu } from "./user-menu";
 
 const NAV = [
@@ -29,13 +30,17 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Principal" className="order-last flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
-          {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="btn btn-ghost px-4 py-2 text-sm">
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        {/* Em telas menores, o menu desce para a segunda linha. O apoio fica fora da parte que rola, sempre visível. */}
+        <div className="order-last flex w-full items-center gap-2 lg:order-none lg:w-auto lg:gap-4">
+          <nav aria-label="Principal" className="flex min-w-0 flex-1 overflow-x-auto sm:gap-1">
+            {NAV.map((item) => (
+              <Link key={item.href} href={item.href} className="btn btn-ghost px-2 py-2 text-sm sm:px-4">
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <SupportButton />
+        </div>
 
         <div className="ml-auto">
           <Suspense fallback={<div className="h-10 w-32 animate-pulse rounded-full bg-ink-800" />}>
@@ -44,5 +49,22 @@ export function SiteHeader() {
         </div>
       </div>
     </header>
+  );
+}
+
+function SupportButton() {
+  return (
+    <a
+      href={SUPPORT_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Apoie a live pelo LivePix (abre em outra aba)"
+      className="btn btn-primary btn-support shrink-0 px-3 py-2 text-sm sm:px-4"
+    >
+      <Heart className="size-4 animate-heartbeat" />
+      <span>
+        Apoie<span className="max-sm:sr-only"> a live</span>
+      </span>
+    </a>
   );
 }

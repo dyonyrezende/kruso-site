@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Heart, KickIcon, Sparkle, TwitchIcon, YoutubeIcon } from "@/components/icons";
+import { Heart, PlatformIcon, Sparkle } from "@/components/icons";
 import { LiveNow, LiveNowSkeleton } from "@/components/live-now";
 import { Avatar, EmptyState, ItemIcon, Points, SectionTitle, Skeleton, formatHours } from "@/components/ui";
-import { STREAMER_NAME } from "@/lib/config";
+import { PLATFORMS, STREAMER_NAME } from "@/lib/config";
+import { CHAT_PLATFORMS, PLATFORM_COUNT, platformList } from "@/lib/platform-text";
 import { getLeaderboard, getStoreItems } from "@/lib/queries";
 
 export default function Home() {
@@ -21,12 +22,12 @@ export default function Home() {
             {
               n: "1",
               title: "Conecte suas contas",
-              text: "Entre com a Twitch, a Kick ou o YouTube e conecte as outras. Vale conectar as três!",
+              text: `Entre com ${platformList("artigo", "ou")}. Vale conectar as ${PLATFORM_COUNT}!`,
             },
             {
               n: "2",
               title: "Assista onde preferir",
-              text: "Cada minuto de live vira Kruso Points, não importa a plataforma. As horas das três somam juntas.",
+              text: `Cada minuto de live vira Kruso Points, não importa a plataforma. As horas das ${PLATFORM_COUNT} somam juntas.`,
             },
             {
               n: "3",
@@ -44,11 +45,12 @@ export default function Home() {
           ))}
         </ol>
         <p className="mt-4 text-sm text-ink-400">
-          Na Twitch, conta quem está com o chat da live aberto. Na Kick e no YouTube, conta quem conversa no chat. Em breve, a{" "}
+          Na Twitch, conta quem está com o chat da live aberto. Já {platformList("em", "e", CHAT_PLATFORMS)}, conta quem
+          conversa no chat. Em breve, a{" "}
           <Link href="/extensao" className="text-blush-300 underline underline-offset-2">
             extensão
           </Link>{" "}
-          vai contar também quem assiste quietinho nas três.
+          vai contar também quem assiste quietinho nas {PLATFORM_COUNT}.
         </p>
       </section>
 
@@ -89,7 +91,7 @@ function Hero() {
           <Heart className="inline size-10 -translate-y-1 text-blush-400" />
         </h1>
         <p className="mt-5 max-w-xl text-lg text-ink-300">
-          Cada minuto que você passa nas lives da {STREAMER_NAME}, na Twitch, na Kick ou no YouTube, vira Kruso Points para usar na
+          Cada minuto que você passa nas lives da {STREAMER_NAME}, {platformList("em", "ou")}, vira Kruso Points para usar na
           lojinha.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
@@ -101,10 +103,10 @@ function Hero() {
           </Link>
         </div>
         <div className="mt-6 flex items-center gap-3 text-ink-400">
-          <TwitchIcon className="size-5" />
-          <KickIcon className="size-5" />
-          <YoutubeIcon className="size-5" />
-          <span className="text-sm">as horas das três plataformas somam juntas</span>
+          {PLATFORMS.map((p) => (
+            <PlatformIcon key={p} platform={p} className="size-5" />
+          ))}
+          <span className="text-sm">as horas das {PLATFORM_COUNT} plataformas somam juntas</span>
         </div>
       </div>
 

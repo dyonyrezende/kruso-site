@@ -4,11 +4,12 @@ import { PlatformIcon } from "./icons";
 import { Skeleton } from "./ui";
 
 const numberFmt = new Intl.NumberFormat("pt-BR");
+const COLS = PLATFORMS.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2";
 
 export async function LiveNow() {
   const status = await getLiveStatuses();
   return (
-    <ul className="grid gap-3 sm:grid-cols-3">
+    <ul className={`grid gap-3 ${COLS}`}>
       {PLATFORMS.map((p) => {
         const s = status[p];
         const live = Boolean(s?.isLive);
@@ -57,7 +58,7 @@ export async function LiveNow() {
 
 export function LiveNowSkeleton() {
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className={`grid gap-3 ${COLS}`}>
       {PLATFORMS.map((p) => (
         <Skeleton key={p} className="h-24" />
       ))}

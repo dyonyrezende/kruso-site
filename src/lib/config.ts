@@ -1,8 +1,16 @@
 // Configuração central do site. Tudo que muda entre ambientes vem de variáveis de ambiente
 // (veja .env.example).
 
-export const PLATFORMS = ["twitch", "kick", "youtube"] as const;
-export type Platform = (typeof PLATFORMS)[number];
+/** Todas as plataformas que o código conhece. */
+export const ALL_PLATFORMS = ["twitch", "kick", "youtube"] as const;
+export type Platform = (typeof ALL_PLATFORMS)[number];
+
+/**
+ * Plataformas em uso. O YouTube está desligado por enquanto. Para voltar, acrescente "youtube" aqui (login, contagem,
+ * painel, textos e políticas acompanham), configure as chaves do Google e religue também na extensão.
+ */
+export const PLATFORMS: readonly Platform[] = ["twitch", "kick"];
+export const YOUTUBE_ENABLED = PLATFORMS.includes("youtube");
 
 export function isPlatform(value: unknown): value is Platform {
   return typeof value === "string" && (PLATFORMS as readonly string[]).includes(value);
@@ -19,10 +27,14 @@ export const CHANNELS = {
 
 export const STREAMER_NAME = process.env.STREAMER_NAME ?? "camilakruso";
 
-export const PLATFORM_INFO: Record<Platform, { name: string; channelUrl: string; accent: string }> = {
-  twitch: { name: "Twitch", channelUrl: `https://www.twitch.tv/${CHANNELS.twitch}`, accent: "#a970ff" },
-  kick: { name: "Kick", channelUrl: `https://kick.com/${CHANNELS.kick}`, accent: "#53fc18" },
-  youtube: { name: "YouTube", channelUrl: CHANNELS.youtubeUrl, accent: "#ff3b3b" },
+/** Página de doações da streamer (botão de apoio no menu). */
+export const SUPPORT_URL = "https://livepix.gg/camilakruso";
+
+/** article: o gênero do nome, para os textos (a Twitch, o YouTube). */
+export const PLATFORM_INFO: Record<Platform, { name: string; article: "a" | "o"; channelUrl: string; accent: string }> = {
+  twitch: { name: "Twitch", article: "a", channelUrl: `https://www.twitch.tv/${CHANNELS.twitch}`, accent: "#a970ff" },
+  kick: { name: "Kick", article: "a", channelUrl: `https://kick.com/${CHANNELS.kick}`, accent: "#53fc18" },
+  youtube: { name: "YouTube", article: "o", channelUrl: CHANNELS.youtubeUrl, accent: "#ff3b3b" },
 };
 
 /**

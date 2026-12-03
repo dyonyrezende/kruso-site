@@ -13,7 +13,7 @@ export default function EntrarPage({ searchParams }: PageProps<"/entrar">) {
   return (
     <div className="mx-auto max-w-lg">
       <PageHeader eyebrow="bem-vindo(a)!" title="Entrar no cantinho">
-        Use a conta da plataforma onde você mais assiste. Depois você conecta as outras na sua página.
+        Use a conta da plataforma onde você mais assiste. Depois dá para conectar mais contas na sua página.
       </PageHeader>
       <Suspense fallback={<Skeleton className="h-72" />}>
         <LoginOptions searchParams={searchParams} />

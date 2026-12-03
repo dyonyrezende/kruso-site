@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CONTACT_EMAIL, STREAMER_NAME } from "@/lib/config";
+import { platformList } from "@/lib/platform-text";
 
 export const metadata: Metadata = { title: "Termos de uso" };
 
@@ -9,17 +10,17 @@ export default function TermosPage() {
     <article className="mx-auto max-w-3xl">
       <p className="mb-2 text-sm font-extrabold uppercase tracking-[0.18em] text-blush-400">site</p>
       <h1 className="text-4xl font-semibold text-blush-50 sm:text-5xl">Termos de uso</h1>
-      <p className="mt-3 text-ink-400">Cantinho da {STREAMER_NAME} • Última atualização: 29 de novembro de 2026</p>
+      <p className="mt-3 text-ink-400">Cantinho da {STREAMER_NAME} • Última atualização: 2 de dezembro de 2026</p>
 
       <div className="prose-cute mt-8">
         <p>
           Ao entrar no site, você concorda com estes termos e com a <Link href="/privacidade">política de privacidade</Link>.
-          O site é um espaço da comunidade da {STREAMER_NAME} e não é afiliado à Twitch, à Kick ou ao YouTube.
+          O site é um espaço da comunidade da {STREAMER_NAME} e não é afiliado {platformList("para", "ou")}.
         </p>
 
         <h2>1. Sua conta</h2>
         <ul>
-          <li>Você entra com uma conta da Twitch, da Kick ou do YouTube e pode conectar as outras.</li>
+          <li>Você entra com uma conta {platformList("de", "ou")} e pode conectar mais de uma plataforma.</li>
           <li>Cada pessoa deve ter um único perfil. Cada conta de plataforma só pode estar ligada a um perfil.</li>
           <li>Você pode desconectar plataformas e excluir sua conta a qualquer momento, na página Minha conta.</li>
         </ul>

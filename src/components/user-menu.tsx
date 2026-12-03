@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/session";
-import { Avatar, Points } from "./ui";
+import { LiveBalance } from "./live-balance";
+import { Avatar } from "./ui";
 
 export async function UserMenu() {
   const user = await getCurrentUser();
@@ -24,7 +25,7 @@ export async function UserMenu() {
         title="Minha conta"
       >
         <Avatar src={user.avatarUrl} name={user.displayName} size={32} />
-        <Points value={user.points} className="text-blush-100" />
+        <LiveBalance points={user.points} at={user.readAt} className="text-blush-100" />
       </Link>
     </div>
   );

@@ -30,6 +30,7 @@
 
   --animate-float: float 6s ease-in-out infinite;
   --animate-blink: blink 1.8s ease-in-out infinite;
+  --animate-heartbeat: heartbeat 2.4s ease-in-out infinite;
 
   @keyframes float {
     0%, 100% { transform: translateY(0) rotate(0deg); }
@@ -38,6 +39,11 @@
   @keyframes blink {
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: .45; transform: scale(.8); }
+  }
+  @keyframes heartbeat {
+    0%, 40%, 100% { transform: scale(1); }
+    10%, 30% { transform: scale(1.22); }
+    20% { transform: scale(1.04); }
   }
 }
 
@@ -100,6 +106,12 @@
     box-shadow: 0 10px 30px -10px rgb(219 26 120 / .85), inset 0 1px 0 rgb(255 255 255 / .22);
   }
   .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+
+  /* Botão de apoio do menu: anel rosa em volta para se destacar dos outros botões. */
+  .btn-support {
+    box-shadow: 0 0 0 3px rgb(219 26 120 / .3), 0 8px 26px -8px rgb(219 26 120 / .95), inset 0 1px 0 rgb(255 255 255 / .22);
+  }
+  .btn-support:hover:not(:disabled) { box-shadow: 0 0 0 4px rgb(219 26 120 / .45), 0 10px 30px -8px rgb(219 26 120), inset 0 1px 0 rgb(255 255 255 / .22); }
 
   .btn-soft {
     color: var(--color-blush-100);

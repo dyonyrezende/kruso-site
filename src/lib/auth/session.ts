@@ -15,6 +15,8 @@ export type CurrentUser = {
   avatarUrl: string | null;
   role: "viewer" | "admin";
   points: number;
+  /** Hora em que os dados foram lidos (ms): entre dois saldos, o mais recente vale. */
+  readAt: number;
 };
 
 export async function createSession(userId: string) {
@@ -50,6 +52,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!token) return null;
   await connection(); // a validade da sessão depende da hora atual: só na hora do pedido
   const db = await getDb();
+  const readAt = Date.now();
   const [row] = await db
     .select({
       id: schema.users.id,
@@ -61,7 +64,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     .from(schema.sessions)
     .innerJoin(schema.users, eq(schema.users.id, schema.sessions.userId))
     .where(and(eq(schema.sessions.id, sha256(token)), gt(schema.sessions.expiresAt, new Date())));
-  return row ?? null;
+  return row ? { ...row, readAt } : null;
 });
 
 export async function requireUser(next = "/conta"): Promise<CurrentUser> {

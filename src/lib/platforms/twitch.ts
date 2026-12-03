@@ -55,14 +55,14 @@ export async function getTwitchLive(): Promise<LiveInfo> {
   };
 }
 
-/** IDs da Twitch de todo mundo conectado ao chat do canal. Precisa da conexão da streamer no painel. */
+/** IDs da Twitch de todo mundo conectado ao chat do canal. Sem a conexão do canal no painel, falha (ninguém contaria). */
 export async function getTwitchChatterIds(): Promise<string[]> {
   const conn = await getBroadcasterToken("twitch");
-  if (!conn) return [];
+  if (!conn) throw new Error("sem acesso ao chat. Conecte o canal no painel (/painel, Conectar canal)");
 
   const users = await helix(`/users?login=${encodeURIComponent(CHANNELS.twitch)}`, await appToken());
   const broadcasterId = users.data?.[0]?.id;
-  if (!broadcasterId) return [];
+  if (!broadcasterId) throw new Error(`canal "${CHANNELS.twitch}" não encontrado (TWITCH_CHANNEL)`);
 
   const ids: string[] = [];
   let cursor = "";

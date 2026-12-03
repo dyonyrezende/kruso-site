@@ -3,7 +3,7 @@
 //  2. junta quem estava presente neste minuto:
 //     - Twitch: lista de quem está conectado ao chat (inclui quem assiste sem falar);
 //     - Kick e YouTube: quem mandou mensagem no chat nos últimos N minutos;
-//     - as três: quem está com a live aberta e a extensão conectada;
+//     - todas: quem está com a live aberta e a extensão conectada;
 //  3. soma 1 minuto em cada plataforma onde a pessoa estava e dá os pontos UMA vez por minuto
 //     (assistir em duas plataformas ao mesmo tempo não conta em dobro).
 // Cada minuto é processado uma única vez (tabela ticks), mesmo com mais de um worker rodando.
@@ -137,7 +137,7 @@ async function trackStream(db: DB, livePlatforms: Platform[], minute: Date) {
 export type TickResult =
   | { status: "ja_processado" }
   | { status: "offline" }
-  | { status: "ok"; viewers: number; livePlatforms: Platform[] };
+  | { status: "ok"; viewers: number; livePlatforms: Platform[]; twitchChatters: number | null };
 
 export async function runTick(now = new Date()): Promise<TickResult> {
   const db = await getDb();
@@ -158,9 +158,12 @@ export async function runTick(now = new Date()): Promise<TickResult> {
     present.get(userId)!.add(platform);
   };
 
+  let twitchChatters: number | null = null; // null: a lista não foi lida
   if (live.twitch && !(DEV_TOOLS && settings.simulateLive)) {
     try {
-      for (const userId of await usersForPlatformIds("twitch", await getTwitchChatterIds())) add(userId, "twitch");
+      const ids = await getTwitchChatterIds();
+      twitchChatters = ids.length;
+      for (const userId of await usersForPlatformIds("twitch", ids)) add(userId, "twitch");
     } catch (err) {
       console.warn("[pontos] chatters da Twitch:", (err as Error).message);
     }
@@ -184,7 +187,7 @@ export async function runTick(now = new Date()): Promise<TickResult> {
 
   await credit(db, stream, present, settings.pointsPerMinute, minute);
   await db.update(schema.ticks).set({ viewers: present.size }).where(eq(schema.ticks.minute, minute));
-  return { status: "ok", viewers: present.size, livePlatforms };
+  return { status: "ok", viewers: present.size, livePlatforms, twitchChatters };
 }
 
 const dateFmt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" });

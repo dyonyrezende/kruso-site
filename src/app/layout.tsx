@@ -3,6 +3,7 @@ import { Fredoka, Nunito } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SITE_URL, STREAMER_NAME } from "@/lib/config";
+import { platformList } from "@/lib/platform-text";
 import "./globals.css";
 
 const fredoka = Fredoka({ variable: "--font-fredoka", subsets: ["latin"], display: "swap" });
@@ -11,7 +12,7 @@ const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"], display: 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `Cantinho da ${STREAMER_NAME}`, template: `%s · Cantinho da ${STREAMER_NAME}` },
-  description: `Assista às lives da ${STREAMER_NAME} na Twitch, Kick ou YouTube, junte Kruso Points e troque por recompensas na lojinha.`,
+  description: `Assista às lives da ${STREAMER_NAME} ${platformList("em", "ou")}, junte Kruso Points e troque por recompensas na lojinha.`,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
