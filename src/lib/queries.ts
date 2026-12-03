@@ -1,9 +1,10 @@
 // Leituras usadas pelas páginas. Todas consultam o banco na hora do pedido: chame dentro de <Suspense>.
 
-import { and, asc, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, isNull, notInArray, or, sql } from "drizzle-orm";
 import { connection } from "next/server";
 import { PLATFORMS, type Platform } from "@/lib/config";
 import { getDb, schema } from "@/lib/db";
+import { getStreamerUserIds } from "@/lib/users";
 
 export type LiveRow = typeof schema.liveStatus.$inferSelect;
 export type StoreItem = typeof schema.storeItems.$inferSelect;
@@ -31,10 +32,11 @@ export async function getStoreItems({ includeInactive = false } = {}): Promise<S
 const minutesSum = sql<number>`coalesce(sum(${schema.watchTime.minutes}), 0)::int`;
 const attendanceSum = sql<number>`coalesce(sum(${schema.attendance.minutes}), 0)::int`;
 
-/** Ranking por tempo assistido (minutos em que a pessoa estava em pelo menos uma plataforma). */
+/** Ranking por tempo assistido (minutos em que a pessoa estava em pelo menos uma plataforma), sem a streamer. */
 export async function getLeaderboard(limit = 50) {
   await connection();
   const db = await getDb();
+  const streamer = await getStreamerUserIds();
   return db
     .select({
       id: schema.users.id,
@@ -44,6 +46,7 @@ export async function getLeaderboard(limit = 50) {
     })
     .from(schema.attendance)
     .innerJoin(schema.users, eq(schema.users.id, schema.attendance.userId))
+    .where(streamer.length ? notInArray(schema.users.id, streamer) : undefined)
     .groupBy(schema.users.id)
     .orderBy(desc(attendanceSum))
     .limit(limit);

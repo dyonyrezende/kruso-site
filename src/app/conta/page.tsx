@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ConnectNotice } from "@/components/connect-notice";
 import { PlatformIcon } from "@/components/icons";
 import { LiveBalance } from "@/components/live-balance";
 import { Avatar, EmptyState, Flash, Points, SectionTitle, Skeleton, formatHours, param } from "@/components/ui";
@@ -33,6 +34,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/conta">["se
   const sp = await searchParams;
   const data = await getUserOverview(user.id);
   const totalMinutes = data.totalMinutes;
+  const missing = PLATFORMS.filter((p) => !data.accounts.some((a) => a.platform === p));
   const linked = new Map(data.accounts.filter((a) => PLATFORMS.includes(a.platform)).map((a) => [a.platform, a]));
 
   return (
@@ -91,6 +93,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/conta">["se
             );
           })}
         </ul>
+        {missing.length > 0 && <ConnectNotice platforms={missing} className="mt-4" />}
       </section>
 
       <div className="grid gap-10 lg:grid-cols-2">

@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { and, eq } from "drizzle-orm";
-import { ADMIN_ACCOUNTS, PLATFORMS, type Platform } from "@/lib/config";
+import { and, eq, or, sql } from "drizzle-orm";
+import { ADMIN_ACCOUNTS, CHANNELS, PLATFORMS, type Platform } from "@/lib/config";
 import { getDb, schema } from "@/lib/db";
 import type { Identity } from "@/lib/auth/providers";
 
@@ -15,6 +15,18 @@ function isAdminIdentity(platform: Platform, identity: Identity) {
     ADMIN_ACCOUNTS.includes(`${platform}:${identity.username.toLowerCase()}`) ||
     ADMIN_ACCOUNTS.includes(`${platform}:${identity.platformUserId.toLowerCase()}`)
   );
+}
+
+/**
+ * Perfis da dona dos canais (TWITCH_CHANNEL e KICK_CHANNEL): ela não ganha Kruso Points pela própria live nem entra no
+ * ranking. Quem só administra o painel (ADMIN_ACCOUNTS) pontua normalmente.
+ */
+export async function getStreamerUserIds(): Promise<string[]> {
+  const db = await getDb();
+  const isChannel = (platform: "twitch" | "kick") =>
+    and(eq(schema.accounts.platform, platform), eq(sql`lower(${schema.accounts.username})`, CHANNELS[platform]));
+  const rows = await db.selectDistinct({ userId: schema.accounts.userId }).from(schema.accounts).where(or(isChannel("twitch"), isChannel("kick")));
+  return rows.map((r) => r.userId);
 }
 
 /** Login: devolve o usuário dono da conta, criando um novo na primeira vez. */

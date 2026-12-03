@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { ConnectNotice } from "@/components/connect-notice";
 import { PlatformIcon } from "@/components/icons";
 import { Flash, PageHeader, Skeleton, param } from "@/components/ui";
 import { getCurrentUser, safeNext } from "@/lib/auth/session";
@@ -30,6 +31,7 @@ async function LoginOptions({ searchParams }: { searchParams: PageProps<"/entrar
   return (
     <div className="card space-y-3 p-6">
       <Flash erro={param(sp, "erro")} detalhe={param(sp, "detalhe")} />
+      <ConnectNotice className="mb-5">Dá para desconectar ou excluir sua conta quando quiser, em Minha conta.</ConnectNotice>
       {PLATFORMS.map((p) => (
         <a
           key={p}
@@ -44,8 +46,7 @@ async function LoginOptions({ searchParams }: { searchParams: PageProps<"/entrar
       ))}
       <p className="pt-2 text-center text-sm text-ink-400">
         Ao entrar, você concorda com os <Link href="/termos" className="underline">termos de uso</Link> e a{" "}
-        <Link href="/privacidade" className="underline">política de privacidade</Link>. O site só guarda o ID, o nome e a
-        foto de perfil da conta que você conectar.
+        <Link href="/privacidade" className="underline">política de privacidade</Link>.
       </p>
 
       {DEV_TOOLS && (

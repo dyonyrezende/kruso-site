@@ -4,7 +4,8 @@
 //     - Twitch: lista de quem está conectado ao chat (inclui quem assiste sem falar);
 //     - Kick e YouTube: quem mandou mensagem no chat nos últimos N minutos;
 //     - todas: quem está com a live aberta e a extensão conectada;
-//  3. soma 1 minuto em cada plataforma onde a pessoa estava e dá os pontos UMA vez por minuto
+//  3. tira a streamer (ela não pontua na própria live);
+//  4. soma 1 minuto em cada plataforma onde a pessoa estava e dá os pontos UMA vez por minuto
 //     (assistir em duas plataformas ao mesmo tempo não conta em dobro).
 // Cada minuto é processado uma única vez (tabela ticks), mesmo com mais de um worker rodando.
 
@@ -15,6 +16,7 @@ import { getKickLive } from "@/lib/platforms/kick";
 import { getTwitchChatterIds, getTwitchLive } from "@/lib/platforms/twitch";
 import { NotConfiguredError, type LiveInfo } from "@/lib/platforms/types";
 import { getYoutubeLive } from "@/lib/platforms/youtube";
+import { getStreamerUserIds } from "@/lib/users";
 import { usersForPlatformIds } from "./presence";
 import { getSettings, type Settings } from "./settings";
 
@@ -184,6 +186,7 @@ export async function runTick(now = new Date()): Promise<TickResult> {
       ),
     );
   for (const r of rows) add(r.userId, r.platform);
+  for (const id of await getStreamerUserIds()) present.delete(id);
 
   await credit(db, stream, present, settings.pointsPerMinute, minute);
   await db.update(schema.ticks).set({ viewers: present.size }).where(eq(schema.ticks.minute, minute));

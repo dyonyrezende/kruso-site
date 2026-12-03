@@ -10,7 +10,7 @@ export default function PrivacidadePage() {
     <article className="mx-auto max-w-3xl">
       <p className="mb-2 text-sm font-extrabold uppercase tracking-[0.18em] text-blush-400">site</p>
       <h1 className="text-4xl font-semibold text-blush-50 sm:text-5xl">Política de Privacidade</h1>
-      <p className="mt-3 text-ink-400">Cantinho da {STREAMER_NAME} • Última atualização: 2 de dezembro de 2026</p>
+      <p className="mt-3 text-ink-400">Cantinho da {STREAMER_NAME} • Última atualização: 3 de dezembro de 2026</p>
 
       <div className="card my-8 border-l-4 border-l-blush-400">
         <p className="text-blush-100">
@@ -56,8 +56,9 @@ export default function PrivacidadePage() {
         </table>
         <p>
           Não pedimos e-mail, senha, telefone, endereço ou documento. O login acontece na própria plataforma (
-          {YOUTUBE_ENABLED ? "Twitch, Kick ou Google" : platformList("nome", "ou")}), e o site recebe só os dados da tabela acima. Seus tokens de acesso não ficam guardados: só usamos o token
-          na hora do login para descobrir quem você é.
+          {YOUTUBE_ENABLED ? "Twitch, Kick ou Google" : platformList("nome", "ou")}), e o site só usa e guarda os dados da tabela acima. A Kick pode enviar também o e-mail da
+          conta, que é ignorado. Seus tokens de acesso não ficam guardados: só usamos o token na hora do login para descobrir
+          quem você é.
         </p>
 
         <h2>2. Como contamos o tempo assistido</h2>
