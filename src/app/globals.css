@@ -120,6 +120,13 @@
   }
   .btn-soft:hover:not(:disabled) { background: rgb(219 26 120 / .26); }
 
+  /* Só letras e ícone, em branco. Um brilho rosa suave aparece ao passar o mouse (redes da streamer). */
+  .btn-glow { color: var(--color-blush-50); }
+  .btn-glow:hover:not(:disabled),
+  .btn-glow:focus-visible {
+    filter: drop-shadow(0 0 3px rgb(242 61 147 / .5)) drop-shadow(0 0 9px rgb(219 26 120 / .55));
+  }
+
   .btn-ghost { color: var(--color-ink-300); }
   .btn-ghost:hover:not(:disabled) { color: var(--color-blush-100); background: rgb(255 255 255 / .05); }
 

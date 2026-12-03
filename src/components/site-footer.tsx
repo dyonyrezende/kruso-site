@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { PLATFORMS, PLATFORM_INFO, STREAMER_NAME } from "@/lib/config";
-import { Heart, PlatformIcon } from "./icons";
+import { STREAMER_NAME } from "@/lib/config";
+import { Heart } from "./icons";
+import { SocialLinks } from "./social-links";
 
 export function SiteFooter() {
   return (
@@ -10,20 +11,7 @@ export function SiteFooter() {
           <p className="font-display text-lg text-blush-100">
             Feito com <Heart className="inline size-4 -translate-y-px text-blush-400" /> pela comunidade da {STREAMER_NAME}
           </p>
-          <div className="mt-3 flex gap-2">
-            {PLATFORMS.map((p) => (
-              <a
-                key={p}
-                href={PLATFORM_INFO[p].channelUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="grid size-9 place-items-center rounded-full bg-ink-800 text-ink-300 transition hover:bg-ink-700 hover:text-blush-100"
-                aria-label={`${STREAMER_NAME} na ${PLATFORM_INFO[p].name}`}
-              >
-                <PlatformIcon platform={p} className="size-4" />
-              </a>
-            ))}
-          </div>
+          <SocialLinks compact className="mt-3" />
         </div>
         <nav aria-label="Rodapé" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-300">
           <Link href="/termos" className="hover:text-blush-100">Termos de uso</Link>

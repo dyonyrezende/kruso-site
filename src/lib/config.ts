@@ -30,6 +30,8 @@ export const STREAMER_NAME = process.env.STREAMER_NAME ?? "camilakruso";
 /** Página de doações da streamer (botão de apoio no menu). */
 export const SUPPORT_URL = "https://livepix.gg/camilakruso";
 
+export const INSTAGRAM_URL = "https://www.instagram.com/camilakruso/";
+
 /** article: o gênero do nome, para os textos (a Twitch, o YouTube). */
 export const PLATFORM_INFO: Record<Platform, { name: string; article: "a" | "o"; channelUrl: string; accent: string }> = {
   twitch: { name: "Twitch", article: "a", channelUrl: `https://www.twitch.tv/${CHANNELS.twitch}`, accent: "#a970ff" },

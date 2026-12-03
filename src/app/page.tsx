@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Heart, PlatformIcon, Sparkle } from "@/components/icons";
 import { LiveNow, LiveNowSkeleton } from "@/components/live-now";
+import { SocialLinks } from "@/components/social-links";
 import { Avatar, EmptyState, ItemIcon, Points, SectionTitle, Skeleton, formatHours } from "@/components/ui";
 import { PLATFORMS, STREAMER_NAME } from "@/lib/config";
 import { CHAT_PLATFORMS, PLATFORM_COUNT, platformList } from "@/lib/platform-text";
@@ -83,9 +84,12 @@ function Hero() {
   return (
     <section className="relative grid items-center gap-10 md:grid-cols-[1.25fr_1fr]">
       <div>
-        <p className="chip mb-5">
-          <Sparkle className="size-3.5" /> comunidade da {STREAMER_NAME}
-        </p>
+        <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <p className="chip">
+            <Sparkle className="size-3.5" /> comunidade da {STREAMER_NAME}
+          </p>
+          <SocialLinks />
+        </div>
         <h1 className="text-5xl font-semibold leading-[1.05] text-blush-50 sm:text-6xl">
           Assista, junte <span className="text-blush-300">Kruso Points</span> e troque por mimos{" "}
           <Heart className="inline size-10 -translate-y-1 text-blush-400" />
