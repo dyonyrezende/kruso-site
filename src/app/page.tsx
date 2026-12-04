@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { HeroArt } from "@/components/hero-art";
 import { Heart, PlatformIcon, Sparkle } from "@/components/icons";
 import { LiveNow, LiveNowSkeleton } from "@/components/live-now";
 import { SocialLinks } from "@/components/social-links";
@@ -114,15 +114,7 @@ function Hero() {
         </div>
       </div>
 
-      <div className="relative mx-auto">
-        <div className="absolute inset-0 -z-10 rounded-full bg-blush-500/40 blur-3xl" aria-hidden="true" />
-        <div className="animate-float rounded-full bg-linear-to-br from-blush-300 via-blush-500 to-blush-700 p-1.5 shadow-[0_30px_80px_-20px_rgb(219_26_120/.85)]">
-          <Image src="/camila.jpg" alt={STREAMER_NAME} width={256} height={256} priority className="size-52 rounded-full bg-ink-900 sm:size-64" />
-        </div>
-        <Sparkle className="absolute -left-4 top-6 size-8 text-blush-200" />
-        <Heart className="absolute -right-2 bottom-10 size-7 rotate-12 text-blush-400" />
-        <Sparkle className="absolute bottom-0 left-8 size-5 text-blush-300" />
-      </div>
+      <HeroArt />
 
       <div className="md:col-span-2">
         <Suspense fallback={<LiveNowSkeleton />}>

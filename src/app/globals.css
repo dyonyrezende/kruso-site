@@ -29,12 +29,23 @@
   --color-blush-800: #5e0a34;
 
   --animate-float: float 6s ease-in-out infinite;
+  --animate-bob: bob 4.5s ease-in-out infinite;
+  --animate-sway: sway 5s ease-in-out infinite;
   --animate-blink: blink 1.8s ease-in-out infinite;
   --animate-heartbeat: heartbeat 2.4s ease-in-out infinite;
 
   @keyframes float {
     0%, 100% { transform: translateY(0) rotate(0deg); }
     50% { transform: translateY(-10px) rotate(-2deg); }
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  /* Moedas e ícones: sobem e descem inclinando de um lado para o outro. */
+  @keyframes sway {
+    0%, 100% { transform: translateY(0) rotate(-6deg); }
+    50% { transform: translateY(-6px) rotate(6deg); }
   }
   @keyframes blink {
     0%, 100% { opacity: 1; transform: scale(1); }
