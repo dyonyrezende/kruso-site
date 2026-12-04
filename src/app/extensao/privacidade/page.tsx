@@ -18,9 +18,9 @@ export default function ExtensionPrivacyPage() {
       <p className="mb-2 text-sm font-extrabold uppercase tracking-[0.18em] text-blush-400">extensão alerta de live</p>
       <h1 className="text-4xl font-semibold text-blush-50 sm:text-5xl">Política de Privacidade</h1>
       <p className="mt-3 text-ink-400">
-        Extensão “Alerta de Live — {STREAMER_NAME}” para Google Chrome e Microsoft Edge (versão 1.6)
+        Extensão “Alerta de Live — {STREAMER_NAME}” para Google Chrome e Microsoft Edge (versão 1.7)
         <br />
-        Última atualização: 2 de dezembro de 2026
+        Última atualização: 4 de dezembro de 2026
       </p>
 
       <div className="card my-8 space-y-3 border-l-4 border-l-blush-400">
@@ -104,11 +104,11 @@ export default function ExtensionPrivacyPage() {
           <li>pergunta ao site em quais plataformas a live está no ar (informação pública, que não diz nada sobre você);</li>
           <li>
             se alguma estiver, procura entre as suas abas as que estão na live da {STREAMER_NAME}, pelo endereço (o canal dela
-            na Twitch ou na Kick);
+            na Twitch ou na Kick, ou o vídeo da live no YouTube);
           </li>
           <li>
-            só nessas abas, confere se o vídeo principal está tocando (não está pausado nem travado). Som desligado e aba em
-            segundo plano contam;
+            só nessas abas, confere se o vídeo principal está tocando (não está pausado nem travado) e, no YouTube, qual vídeo
+            está carregado. Som desligado e aba em segundo plano contam;
           </li>
           <li>
             se a live estiver tocando, envia ao site o código da conexão e a lista das plataformas que estão tocando, por
@@ -140,7 +140,7 @@ export default function ExtensionPrivacyPage() {
           </li>
         </ul>
         <p>
-          A extensão não se conecta aos servidores da Kick: ela só confere as abas que você já tem abertas.
+          A extensão não se conecta aos servidores da Kick nem do YouTube: ela só confere as abas que você já tem abertas.
           Como em qualquer acesso a um site, a Twitch e este site recebem informações técnicas da conexão (como o endereço IP
           e o navegador usado). A Twitch as trata conforme a{" "}
           <a href="https://www.twitch.tv/p/legal/privacy-notice/" target="_blank" rel="noopener noreferrer">política de privacidade da Twitch</a>.
@@ -150,7 +150,7 @@ export default function ExtensionPrivacyPage() {
         <h2>5. Abas do navegador</h2>
         <p>
           Para não abrir a live duas vezes e para o recarregamento automático, a extensão confere se já existe uma aba aberta
-          no canal da Twitch. Com a conexão com o site, ela também confere o endereço das abas da Kick para achar
+          no canal da Twitch. Com a conexão com o site, ela também confere o endereço das abas da Kick e do YouTube para achar
           a live (seção 3). Ela só consegue ver o endereço de abas desses sites. Nenhum endereço é guardado ou enviado, e a
           extensão não lê o conteúdo das páginas nem o seu histórico de navegação: nas abas da live, ela só confere o estado do
           vídeo.
@@ -177,8 +177,8 @@ export default function ExtensionPrivacyPage() {
             foto do canal e reconhecer a aba da live (seções 4 e 5).
           </li>
           <li>
-            <strong>Acesso opcional a <code>kick.com</code> e a este site</strong>: só é pedido quando você clica em{" "}
-            <strong>Conectar ao site</strong>, para reconhecer a aba da live na Kick e falar com o site. É devolvido quando você desconecta.
+            <strong>Acesso opcional a <code>kick.com</code>, <code>youtube.com</code> e a este site</strong>: só é pedido quando você clica em{" "}
+            <strong>Conectar ao site</strong>, para reconhecer a aba da live na Kick e no YouTube e falar com o site. É devolvido quando você desconecta.
           </li>
         </ul>
 
@@ -214,7 +214,7 @@ export default function ExtensionPrivacyPage() {
         <h2>10. Sobre a extensão</h2>
         <p>
           A extensão é publicada com autorização da streamer {STREAMER_NAME}. Ela não é afiliada, patrocinada nem endossada pela
-          Twitch nem pela Kick. Twitch é uma marca da Twitch Interactive, Inc.
+          Twitch, pela Kick nem pelo YouTube. Twitch é uma marca da Twitch Interactive, Inc. YouTube é uma marca do Google LLC.
         </p>
 
         <h2>11. Mudanças nesta política</h2>

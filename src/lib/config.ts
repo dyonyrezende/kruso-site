@@ -6,10 +6,10 @@ export const ALL_PLATFORMS = ["twitch", "kick", "youtube"] as const;
 export type Platform = (typeof ALL_PLATFORMS)[number];
 
 /**
- * Plataformas em uso. O YouTube está desligado por enquanto. Para voltar, acrescente "youtube" aqui (login, contagem,
- * painel, textos e políticas acompanham), configure as chaves do Google e religue também na extensão.
+ * Plataformas em uso. Para desligar uma, tire daqui (login, contagem, painel, textos e políticas acompanham) e
+ * desligue também na extensão. O YouTube precisa das chaves do Google (GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET).
  */
-export const PLATFORMS: readonly Platform[] = ["twitch", "kick"];
+export const PLATFORMS: readonly Platform[] = ["twitch", "kick", "youtube"];
 export const YOUTUBE_ENABLED = PLATFORMS.includes("youtube");
 
 export function isPlatform(value: unknown): value is Platform {
