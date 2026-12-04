@@ -3,6 +3,8 @@
 import { eq, sql } from "drizzle-orm";
 import { finish } from "@/lib/actions";
 import { requireAdmin } from "@/lib/auth/session";
+import { parseChance } from "@/lib/chest-prizes";
+import { ChestError, saveChest } from "@/lib/chests";
 import { DEV_TOOLS, PLATFORMS, isPlatform } from "@/lib/config";
 import { getDb, schema } from "@/lib/db";
 import { removeBroadcasterConnection } from "@/lib/platforms/broadcaster";
@@ -67,6 +69,30 @@ export async function deleteItemAction(formData: FormData) {
   const db = await getDb();
   await db.delete(schema.storeItems).where(eq(schema.storeItems.id, id));
   finish("/painel?ok=salvo#itens");
+}
+
+/* ---------------------------------- Baús ---------------------------------- */
+
+export async function saveChestAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const cost = intOrNull(formData.get("cost"));
+  if (cost === null || cost < 0) fail("O preço do baú precisa ser um número (0 ou mais).");
+  const chances = new Map<number, number>();
+  for (const [key, value] of formData.entries()) {
+    const match = /^chance-(\d+)$/.exec(key);
+    if (!match) continue;
+    const chance = parseChance(String(value));
+    if (chance === null) fail("Preencha a chance de todos os prêmios (pode ser 0).");
+    chances.set(Number(match[1]), chance);
+  }
+  try {
+    await saveChest(id, { cost, active: formData.get("active") === "on", chances });
+  } catch (err) {
+    if (err instanceof ChestError) fail(err.message);
+    throw err;
+  }
+  finish("/painel?ok=salvo#baus");
 }
 
 /* -------------------------------- Resgates -------------------------------- */

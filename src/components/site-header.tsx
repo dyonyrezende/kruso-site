@@ -7,6 +7,7 @@ import { UserMenu } from "./user-menu";
 
 const NAV = [
   { href: "/loja", label: "Lojinha" },
+  { href: "/baus", label: "Baús" },
   { href: "/ranking", label: "Ranking" },
   { href: "/extensao", label: "Extensão" },
 ];

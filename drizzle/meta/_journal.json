@@ -22,6 +22,27 @@
       "when": 1795985096147,
       "tag": "0002_video_da_live",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796400724384,
+      "tag": "0003_baus",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796400732612,
+      "tag": "0004_baus_iniciais",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796402689229,
+      "tag": "0005_premio_de_bau_no_resgate",
+      "breakpoints": true
     }
   ]
 }

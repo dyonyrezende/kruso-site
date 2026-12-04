@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Suspense, type ReactNode } from "react";
 import { PlatformIcon } from "@/components/icons";
 import { Avatar, EmptyState, Flash, ItemIcon, PageHeader, Points, SectionTitle, Skeleton, param } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth/session";
 import { isConfigured } from "@/lib/auth/providers";
+import { CHANCE_TOTAL, formatChance, prizeColor, prizeTitle } from "@/lib/chest-prizes";
+import { getChests, type ChestRow } from "@/lib/chests";
 import { DEV_TOOLS, PLATFORMS, PLATFORM_INFO, type Platform } from "@/lib/config";
 import { CHAT_PLATFORMS, PLATFORM_COUNT, platformList } from "@/lib/platform-text";
 import { getSettings } from "@/lib/points/settings";
@@ -17,6 +20,7 @@ import {
   devToggleLiveAction,
   disconnectChannelAction,
   refundAction,
+  saveChestAction,
   saveItemAction,
   saveSettingsAction,
 } from "./actions";
@@ -45,10 +49,11 @@ async function Panel({ searchParams }: { searchParams: PageProps<"/painel">["sea
   await requireAdmin();
   const sp = await searchParams;
   const search = param(sp, "busca")?.trim() ?? "";
-  const [overview, live, items, settings, found] = await Promise.all([
+  const [overview, live, items, chests, settings, found] = await Promise.all([
     getAdminOverview(),
     getLiveStatuses(),
     getStoreItems({ includeInactive: true }),
+    getChests({ includeInactive: true }),
     getSettings(),
     search ? searchUsers(search) : Promise.resolve([]),
   ]);
@@ -129,26 +134,43 @@ async function Panel({ searchParams }: { searchParams: PageProps<"/painel">["sea
         </SectionTitle>
         {overview.pending.length ? (
           <ul className="card divide-y divide-blush-200/10 p-2">
-            {overview.pending.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-3 px-3 py-3">
-                <Avatar src={r.userAvatar} name={r.userName} size={36} />
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">
-                    {r.userName} <span className="font-normal text-ink-300">resgatou</span> {r.itemName}
-                  </p>
-                  {r.userInput && <p className="mt-0.5 break-words text-sm text-blush-200">“{r.userInput}”</p>}
-                  <p className="text-xs text-ink-400">{dateFmt.format(r.createdAt)} • {r.cost.toLocaleString("pt-BR")} Kruso Points</p>
-                </div>
-                <form action={deliverAction}>
-                  <input type="hidden" name="id" value={r.id} />
-                  <button className="btn btn-primary px-4 py-2 text-sm">Entregue</button>
-                </form>
-                <form action={refundAction}>
-                  <input type="hidden" name="id" value={r.id} />
-                  <button className="btn btn-ghost px-4 py-2 text-sm">Devolver Kruso Points</button>
-                </form>
-              </li>
-            ))}
+            {overview.pending.map((r) => {
+              const chestPrize = r.chestOpeningId !== null;
+              const waitingNick = chestPrize && !r.userInput;
+              return (
+                <li key={r.id} className="flex flex-wrap items-center gap-3 px-3 py-3">
+                  <Avatar src={r.userAvatar} name={r.userName} size={36} />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">
+                      {r.userName} <span className="font-normal text-ink-300">{chestPrize ? "ganhou" : "resgatou"}</span> {r.itemName}
+                      {chestPrize && <span className="font-normal text-ink-300"> no Baú {r.chestName}</span>}
+                    </p>
+                    {waitingNick ? (
+                      <p className="mt-0.5 text-sm text-amber-200">Esperando a pessoa informar o nick do char.</p>
+                    ) : (
+                      r.userInput && (
+                        <p className="mt-0.5 break-words text-sm text-blush-200">
+                          {chestPrize && <span className="text-ink-300">Char: </span>}“{r.userInput}”
+                        </p>
+                      )
+                    )}
+                    <p className="text-xs text-ink-400">
+                      {dateFmt.format(r.createdAt)} • {r.cost.toLocaleString("pt-BR")} Kruso Points{chestPrize ? " (preço do baú)" : ""}
+                    </p>
+                  </div>
+                  <form action={deliverAction}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <button className="btn btn-primary px-4 py-2 text-sm" disabled={waitingNick}>
+                      Entregue
+                    </button>
+                  </form>
+                  <form action={refundAction}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <button className="btn btn-ghost px-4 py-2 text-sm">Devolver Kruso Points</button>
+                  </form>
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <EmptyState emoji="✨">Nenhum resgate esperando.</EmptyState>
@@ -196,6 +218,21 @@ async function Panel({ searchParams }: { searchParams: PageProps<"/painel">["sea
               <ItemForm />
             </div>
           </details>
+        </div>
+      </section>
+
+      <section aria-labelledby="baus">
+        <SectionTitle>
+          <span id="baus">Baús</span>
+        </SectionTitle>
+        <p className="-mt-2 mb-4 text-ink-300">
+          Defina o preço e a chance de cada prêmio. O baú só aparece no site depois de marcado como “no site”, com preço maior
+          que zero e chances somando 100%. As chances ficam visíveis para todo mundo na página dos baús.
+        </p>
+        <div className="space-y-3">
+          {chests.map((chest) => (
+            <ChestForm key={chest.id} chest={chest} />
+          ))}
         </div>
       </section>
 
@@ -281,6 +318,56 @@ function Stat({ label, children }: { label: string; children: ReactNode }) {
       <p className="text-sm font-bold text-ink-300">{label}</p>
       <div className="mt-1 font-display text-3xl font-semibold text-blush-50">{children}</div>
     </div>
+  );
+}
+
+function ChestForm({ chest }: { chest: ChestRow }) {
+  const total = chest.prizes.reduce((s, p) => s + p.chance, 0);
+  return (
+    <details className="card p-0">
+      <summary className="flex cursor-pointer flex-wrap items-center gap-3 px-5 py-4">
+        <Image src={chest.imageUrl} alt="" width={402} height={284} sizes="64px" className="h-auto w-16" />
+        <span className="min-w-0 flex-1 truncate font-bold">Baú {chest.name}</span>
+        {chest.active ? <span className="chip">no site</span> : <span className="chip bg-ink-700 text-ink-300">escondido</span>}
+        {total !== CHANCE_TOTAL && <span className="chip bg-amber-300/15 text-amber-200">chances somam {formatChance(total)}</span>}
+        <Points value={chest.cost} className="text-blush-200" />
+      </summary>
+      <form action={saveChestAction} className="space-y-5 border-t border-blush-200/10 px-5 py-5">
+        <input type="hidden" name="id" value={chest.id} />
+        <div className="max-w-xs">
+          <label className="label" htmlFor={`chest-cost-${chest.id}`}>Preço (Kruso Points)</label>
+          <input id={`chest-cost-${chest.id}`} name="cost" type="number" min={0} defaultValue={chest.cost} className="input" required />
+        </div>
+        <fieldset>
+          <legend className="label">Chance de cada prêmio (%)</legend>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {chest.prizes.map((p) => (
+              <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-ink-950/40 px-3 py-2">
+                <span className="size-3 shrink-0 rounded-sm" style={{ background: prizeColor(p.kind, p.amount) }} />
+                <label htmlFor={`chance-${p.id}`} className="min-w-0 flex-1 text-sm font-semibold">
+                  {prizeTitle(p.kind, p.amount)}
+                </label>
+                <input
+                  id={`chance-${p.id}`}
+                  name={`chance-${p.id}`}
+                  inputMode="decimal"
+                  defaultValue={(p.chance / 10).toLocaleString("pt-BR")}
+                  className="input w-24 text-right"
+                  required
+                />
+                <span className="text-ink-300">%</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-ink-400">Aceita uma casa decimal (ex: 12,5). Para ir ao site, a soma precisa dar 100%.</p>
+        </fieldset>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" name="active" defaultChecked={chest.active} className="size-4 accent-blush-400" />
+          <span className="font-semibold">Baú no site</span>
+        </label>
+        <button className="btn btn-primary">Salvar baú</button>
+      </form>
+    </details>
   );
 }
 

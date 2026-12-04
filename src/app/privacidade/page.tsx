@@ -10,7 +10,7 @@ export default function PrivacidadePage() {
     <article className="mx-auto max-w-3xl">
       <p className="mb-2 text-sm font-extrabold uppercase tracking-[0.18em] text-blush-400">site</p>
       <h1 className="text-4xl font-semibold text-blush-50 sm:text-5xl">Política de Privacidade</h1>
-      <p className="mt-3 text-ink-400">Cantinho da {STREAMER_NAME} • Última atualização: 3 de dezembro de 2026</p>
+      <p className="mt-3 text-ink-400">Cantinho da {STREAMER_NAME} • Última atualização: 4 de dezembro de 2026</p>
 
       <div className="card my-8 border-l-4 border-l-blush-400">
         <p className="text-blush-100">
@@ -43,6 +43,10 @@ export default function PrivacidadePage() {
             <tr>
               <td>Saldo e histórico de Kruso Points, resgates e o texto que você escreve ao resgatar (ex: seu nick num jogo)</td>
               <td>Funcionamento da lojinha e entrega das recompensas</td>
+            </tr>
+            <tr>
+              <td>Baús que você abriu, o prêmio de cada um, o nick do char que recebe as Rubini Coins e seus Kruso Points Boost (quando foram ativados e quanto tempo falta)</td>
+              <td>Entregar os prêmios dos baús e dobrar seus Kruso Points enquanto um boost está ativo</td>
             </tr>
             <tr>
               <td>Horário da última mensagem no chat ({CHAT_PLATFORMS.map((p) => PLATFORM_INFO[p].name).join("/")}) e do último sinal da extensão, se conectada</td>
@@ -94,7 +98,7 @@ export default function PrivacidadePage() {
         <h2>4. Por quanto tempo guardamos</h2>
         <p>
           Enquanto sua conta existir. Ao desconectar uma plataforma, apagamos a conta dela e os sinais de presença ligados a
-          ela. Ao excluir sua conta, apagamos tudo: perfil, contas conectadas, horas, Kruso Points e resgates.
+          ela. Ao excluir sua conta, apagamos tudo: perfil, contas conectadas, horas, Kruso Points, baús, boosts e resgates.
         </p>
 
         <h2>5. Seus direitos (LGPD)</h2>

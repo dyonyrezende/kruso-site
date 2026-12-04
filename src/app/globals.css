@@ -175,4 +175,66 @@
   .prose-cute table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; font-size: .92rem; }
   .prose-cute th, .prose-cute td { border-bottom: 1px solid rgb(219 26 120 / .2); padding: .6rem .5rem; text-align: left; vertical-align: top; }
   .prose-cute th { color: var(--color-blush-100); }
+
+  /* ------------------------------- Baús ------------------------------- */
+
+  .chest-pick {
+    display: grid;
+    justify-items: center;
+    gap: .25rem;
+    padding: .75rem .5rem 1rem;
+    border-radius: 1.5rem;
+    border: 1px solid rgb(219 26 120 / .22);
+    background: linear-gradient(180deg, rgb(32 22 30 / .94), rgb(24 17 23 / .94));
+    cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .chest-pick:hover:not(:disabled) { border-color: rgb(219 26 120 / .6); }
+  .chest-pick[aria-pressed="true"] { border-color: var(--color-blush-500); background: #2a1622; box-shadow: 0 0 0 2px rgb(219 26 120 / .35); }
+  .chest-pick:disabled { cursor: default; opacity: .6; }
+
+  /* Carrossel: a faixa de prêmios corre por baixo da marca dourada do centro. */
+  .reel {
+    --card: 150px;
+    position: relative;
+    overflow: hidden;
+    padding: 1.1rem 0;
+    background: #0e0a0d;
+    border-block: 1px solid rgb(255 255 255 / .06);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  .reel-strip { display: flex; gap: 8px; width: max-content; will-change: transform; }
+  .reel-marker { position: absolute; z-index: 2; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #ffd54a; box-shadow: 0 0 12px #ffd54a; }
+  .reel-marker::before, .reel-marker::after { content: ""; position: absolute; left: 50%; margin-left: -9px; border: 9px solid transparent; }
+  .reel-marker::before { top: 0; border-top-color: #ffd54a; }
+  .reel-marker::after { bottom: 0; border-bottom-color: #ffd54a; }
+
+  .prize-card {
+    flex: none;
+    width: var(--card);
+    height: calc(var(--card) * 1.16);
+    display: grid;
+    grid-template-rows: 1fr auto auto auto;
+    justify-items: center;
+    align-items: center;
+    padding: .6rem .5rem 0;
+    border-radius: .9rem;
+    border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 26%, #181117), #140e13 70%);
+    overflow: hidden;
+    transition: opacity .4s ease, transform .4s ease, box-shadow .4s ease;
+  }
+  .prize-card.is-nothing { background: linear-gradient(180deg, #221b21, #140e13 70%); }
+  .prize-card .prize-icon { width: 58%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--c) 60%, transparent)); }
+  .prize-card .prize-pixel { width: 60%; height: auto; image-rendering: pixelated; }
+  .prize-card svg { width: 48%; height: auto; color: var(--c); }
+  .prize-card b { margin-top: .25rem; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.4rem, calc(var(--card) * .2), 1.9rem); line-height: 1; white-space: nowrap; }
+  .prize-card small { margin: .15rem 0 .55rem; font-size: .8rem; color: var(--color-ink-300); white-space: nowrap; }
+  .prize-card::after { content: ""; align-self: end; width: calc(100% + 1rem); height: 5px; background: var(--c); }
+  .reel-strip.is-done .prize-card { opacity: .35; }
+  .reel-strip.is-done .prize-card.is-win { opacity: 1; transform: scale(1.06); box-shadow: 0 0 0 2px var(--c), 0 0 34px color-mix(in srgb, var(--c) 70%, transparent); }
+
+  @media (max-width: 639px) {
+    .reel { --card: 116px; }
+  }
 }

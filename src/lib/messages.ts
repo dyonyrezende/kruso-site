@@ -19,4 +19,6 @@ export const OKS: Record<string, string> = {
   canal_desconectado: "Canal desconectado.",
   extensao_removida: "A extensão foi desconectada da sua conta.",
   salvo: "Salvo! ✨",
+  nick_salvo: "Nick salvo! A streamer vai entregar as Rubini Coins nesse char.",
+  boost_ativado: "Boost ativado! A partir de agora, cada minuto de live assistida vale Kruso Points em dobro. ⚡",
 };

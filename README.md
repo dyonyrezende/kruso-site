@@ -1,7 +1,7 @@
 # Cantinho da camilakruso
 
 Site da comunidade: quem assiste às lives na **Twitch** ou na **Kick** ganha **Kruso Points** (a moeda
-do site, com o ícone da moeda K em `public/assets/moeda-k.svg`) por minuto assistido e troca na **lojinha**. Também hospeda as páginas da extensão **Alerta de Live**, incluindo a política de
+do site, com o ícone da moeda K em `public/assets/moeda-k.svg`) por minuto assistido e troca na **lojinha** ou em **baús**. Também hospeda as páginas da extensão **Alerta de Live**, incluindo a política de
 privacidade usada na Chrome Web Store (`/extensao/privacidade`).
 
 O **YouTube está pronto, mas desligado por enquanto**. Para religar, acrescente `"youtube"` em `PLATFORMS`
@@ -85,6 +85,22 @@ Troque `SITE_URL` pelo endereço do site (em desenvolvimento, `http://localhost:
 
 **Quem é administradora**: `ADMIN_ACCOUNTS` (padrão `twitch:camilakruso,kick:camilakruso`). Ao entrar com uma dessas
 contas, a pessoa ganha acesso ao painel.
+
+## Baús
+
+`/baus`: a pessoa escolhe um baú, paga com Kruso Points e um carrossel gira até o prêmio. O sorteio é feito no
+servidor ([src/lib/chests.ts](src/lib/chests.ts)), com as chances do painel; o carrossel só mostra o resultado.
+
+- **Os 4 baús** (Comum, Raro, Místico e Diamante, imagens em `public/assets/caixas/`) e seus prêmios entram pela
+  migração `drizzle/0004_baus_iniciais.sql`, escondidos e com preço e chances zerados.
+- **Painel → Baús**: preço, chance de cada prêmio (em %, com uma casa decimal) e "Baú no site". Para ir ao ar, o preço
+  precisa ser maior que zero e as chances precisam somar 100%. As chances aparecem para todo mundo em `/baus`.
+- **Kruso Points Boost** (ícone `public/assets/kruso-boost.svg`, gerado por `scripts/arte/kruso-boost.mjs`): vai para
+  Minha conta, onde a pessoa ativa quando quiser (um por vez). Ativo, cada minuto de live assistida rende os Kruso
+  Points em dobro (linha "Kruso Points Boost na live de…" no histórico) até acabarem os minutos do boost.
+- **Rubini Coins**: viram um resgate pendente no painel, com o preço do baú como custo. A pessoa informa o nick do char
+  que recebe (logo depois do sorteio ou em Minha conta); o botão **Entregue** só libera com o nick. **Devolver Kruso
+  Points** devolve o preço do baú.
 
 ## Extensão "Alerta de Live"
 

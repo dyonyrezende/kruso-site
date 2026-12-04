@@ -6,7 +6,8 @@
 //     - todas: quem está com a live aberta e a extensão conectada;
 //  3. tira a streamer (ela não pontua na própria live);
 //  4. soma 1 minuto em cada plataforma onde a pessoa estava e dá os pontos UMA vez por minuto
-//     (assistir em duas plataformas ao mesmo tempo não conta em dobro).
+//     (assistir em duas plataformas ao mesmo tempo não conta em dobro);
+//  5. quem tem um Kruso Points Boost ativo ganha os pontos do minuto em dobro (lib/chests.ts).
 // Cada minuto é processado uma única vez (tabela ticks), mesmo com mais de um worker rodando.
 
 import { and, desc, eq, gte, inArray, isNull, or, sql } from "drizzle-orm";
@@ -252,6 +253,54 @@ async function credit(
         .update(schema.users)
         .set({ points: sql`${schema.users.points} + ${pointsPerMinute}` })
         .where(inArray(schema.users.id, chunk));
+      await creditBoosts(tx, stream, chunk, pointsPerMinute, minute);
     }
   });
+}
+
+/**
+ * Kruso Points Boost: quem tem um boost ativo e estava presente neste minuto ganha os Kruso Points do minuto de
+ * novo (em dobro, no total) e gasta 1 minuto do boost. Quando os minutos acabam, o boost vira "usado".
+ */
+async function creditBoosts(
+  tx: Parameters<Parameters<DB["transaction"]>[0]>[0],
+  stream: typeof schema.streams.$inferSelect,
+  userIds: string[],
+  pointsPerMinute: number,
+  minute: Date,
+) {
+  const endsNow = sql`${schema.boosts.minutesLeft} <= 1`;
+  const boosted = await tx
+    .update(schema.boosts)
+    .set({
+      minutesLeft: sql`${schema.boosts.minutesLeft} - 1`,
+      status: sql`case when ${endsNow} then 'used' else 'active' end`,
+      finishedAt: sql`case when ${endsNow} then ${minute.toISOString()}::timestamptz else null end`,
+    })
+    .where(and(eq(schema.boosts.status, "active"), inArray(schema.boosts.userId, userIds)))
+    .returning({ userId: schema.boosts.userId });
+  if (!boosted.length) return;
+
+  const ids = boosted.map((b) => b.userId);
+  await tx
+    .insert(schema.pointLedger)
+    .values(
+      ids.map((userId) => ({
+        userId,
+        amount: pointsPerMinute,
+        kind: "boost" as const,
+        description: `Kruso Points Boost na live de ${dateFmt.format(stream.startedAt)}`,
+        dedupeKey: `boost:${stream.id}:${userId}`,
+        createdAt: minute,
+        updatedAt: minute,
+      })),
+    )
+    .onConflictDoUpdate({
+      target: schema.pointLedger.dedupeKey,
+      set: { amount: sql`${schema.pointLedger.amount} + ${pointsPerMinute}`, updatedAt: minute },
+    });
+  await tx
+    .update(schema.users)
+    .set({ points: sql`${schema.users.points} + ${pointsPerMinute}` })
+    .where(inArray(schema.users.id, ids));
 }

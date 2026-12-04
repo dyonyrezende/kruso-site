@@ -1,0 +1,2 @@
+ALTER TABLE "redemptions" ADD COLUMN "chest_opening_id" integer;--> statement-breakpoint
+ALTER TABLE "redemptions" ADD CONSTRAINT "redemptions_chest_opening_id_chest_openings_id_fk" FOREIGN KEY ("chest_opening_id") REFERENCES "public"."chest_openings"("id") ON DELETE set null ON UPDATE no action;

@@ -1,4 +1,4 @@
-import { and, eq, gte, ne, sql } from "drizzle-orm";
+import { and, eq, gte, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 
 export class StoreError extends Error {}
@@ -58,12 +58,19 @@ export async function redeemItem(userId: string, itemId: number, input: string) 
   });
 }
 
+/** Marca como entregue. Rubini Coins de baú só depois que a pessoa informou o nick do char. */
 export async function markDelivered(redemptionId: number) {
   const db = await getDb();
   await db
     .update(schema.redemptions)
     .set({ status: "delivered", updatedAt: new Date() })
-    .where(and(eq(schema.redemptions.id, redemptionId), eq(schema.redemptions.status, "pending")));
+    .where(
+      and(
+        eq(schema.redemptions.id, redemptionId),
+        eq(schema.redemptions.status, "pending"),
+        or(isNull(schema.redemptions.chestOpeningId), isNotNull(schema.redemptions.userInput)),
+      ),
+    );
 }
 
 /** Cancela um resgate pendente e devolve os pontos (e o estoque). */

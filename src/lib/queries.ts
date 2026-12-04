@@ -69,8 +69,18 @@ export async function getUserOverview(userId: string) {
       .orderBy(desc(schema.pointLedger.updatedAt))
       .limit(20),
     db
-      .select()
+      .select({
+        id: schema.redemptions.id,
+        itemName: schema.redemptions.itemName,
+        cost: schema.redemptions.cost,
+        status: schema.redemptions.status,
+        userInput: schema.redemptions.userInput,
+        createdAt: schema.redemptions.createdAt,
+        chestOpeningId: schema.redemptions.chestOpeningId,
+        chestName: schema.chestOpenings.chestName,
+      })
       .from(schema.redemptions)
+      .leftJoin(schema.chestOpenings, eq(schema.chestOpenings.id, schema.redemptions.chestOpeningId))
       .where(eq(schema.redemptions.userId, userId))
       .orderBy(desc(schema.redemptions.createdAt))
       .limit(20),
@@ -98,9 +108,12 @@ export async function getAdminOverview() {
         createdAt: schema.redemptions.createdAt,
         userName: schema.users.displayName,
         userAvatar: schema.users.avatarUrl,
+        chestOpeningId: schema.redemptions.chestOpeningId,
+        chestName: schema.chestOpenings.chestName,
       })
       .from(schema.redemptions)
       .innerJoin(schema.users, eq(schema.users.id, schema.redemptions.userId))
+      .leftJoin(schema.chestOpenings, eq(schema.chestOpenings.id, schema.redemptions.chestOpeningId))
       .where(eq(schema.redemptions.status, "pending"))
       .orderBy(asc(schema.redemptions.createdAt)),
     db

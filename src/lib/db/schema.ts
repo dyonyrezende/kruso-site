@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
   index,
@@ -175,7 +176,7 @@ export const pointLedger = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     amount: integer("amount").notNull(),
-    kind: text("kind", { enum: ["watch", "redeem", "refund", "adjust"] }).notNull(),
+    kind: text("kind", { enum: ["watch", "redeem", "refund", "adjust", "chest", "boost"] }).notNull(),
     description: text("description").notNull(),
     /** Agrupa os pontos de uma mesma live numa linha só (ex: "watch:12:<userId>"). */
     dedupeKey: text("dedupe_key").unique(),
@@ -215,11 +216,95 @@ export const redemptions = pgTable(
     itemName: text("item_name").notNull(),
     cost: integer("cost").notNull(),
     status: text("status", { enum: ["pending", "delivered", "refunded"] }).notNull().default("pending"),
+    /** Texto pedido ao resgatar. Nas Rubini Coins dos baús, o nick do char que recebe (informado depois do sorteio). */
     userInput: text("user_input"),
+    /** Prêmio de baú (Rubini Coins): a abertura de onde veio. O custo é o preço do baú, devolvido se for cancelado. */
+    chestOpeningId: integer("chest_opening_id").references(() => chestOpenings.id, { onDelete: "set null" }),
     createdAt: ts("created_at").notNull().defaultNow(),
     updatedAt: ts("updated_at").notNull().defaultNow(),
   },
   (t) => [index("redemptions_user").on(t.userId), index("redemptions_status").on(t.status)],
+);
+
+/* ---------------------------------- Baús ---------------------------------- */
+
+export const PRIZE_KINDS = ["nothing", "boost", "rubini"] as const;
+
+/** Baús abertos com Kruso Points. Os prêmios e as chances de cada um ficam em chest_prizes. */
+export const chests = pgTable("chests", {
+  /** "comum", "raro", "mistico", "diamante". */
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  imageUrl: text("image_url").notNull(),
+  /** Preço em Kruso Points (definido no painel). */
+  cost: integer("cost").notNull().default(0),
+  /** Só aparece no site depois que a streamer define o preço e as chances. */
+  active: boolean("active").notNull().default(false),
+  sortOrder: integer("sort_order").notNull().default(0),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
+export const chestPrizes = pgTable(
+  "chest_prizes",
+  {
+    id: serial("id").primaryKey(),
+    chestId: text("chest_id")
+      .notNull()
+      .references(() => chests.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: PRIZE_KINDS }).notNull(),
+    /** Horas de boost ou quantidade de Rubini Coins (0 em "nada"). */
+    amount: integer("amount").notNull().default(0),
+    /** Chance em décimos de ponto percentual (555 = 55,5%). As de um baú precisam somar 1000 para ele ir ao ar. */
+    chance: integer("chance").notNull().default(0),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (t) => [index("chest_prizes_chest").on(t.chestId)],
+);
+
+/** Cada baú aberto e o prêmio que saiu (o sorteio é feito no servidor). */
+export const chestOpenings = pgTable(
+  "chest_openings",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    chestId: text("chest_id")
+      .notNull()
+      .references(() => chests.id, { onDelete: "cascade" }),
+    chestName: text("chest_name").notNull(),
+    cost: integer("cost").notNull(),
+    prizeId: integer("prize_id").references(() => chestPrizes.id, { onDelete: "set null" }),
+    prizeKind: text("prize_kind", { enum: PRIZE_KINDS }).notNull(),
+    prizeAmount: integer("prize_amount").notNull(),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("chest_openings_user").on(t.userId, t.createdAt)],
+);
+
+/**
+ * Kruso Points Boost ganhos nos baús. A pessoa ativa quando quiser (em Minha conta); ativo, cada minuto de live
+ * assistida vale Kruso Points em dobro, até acabarem os minutos do boost. Um ativo por vez.
+ */
+export const boosts = pgTable(
+  "boosts",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    minutes: integer("minutes").notNull(),
+    minutesLeft: integer("minutes_left").notNull(),
+    status: text("status", { enum: ["available", "active", "used"] }).notNull().default("available"),
+    openingId: integer("opening_id").references(() => chestOpenings.id, { onDelete: "set null" }),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    activatedAt: ts("activated_at"),
+    finishedAt: ts("finished_at"),
+  },
+  (t) => [
+    index("boosts_user").on(t.userId, t.status),
+    uniqueIndex("boosts_one_active").on(t.userId).where(sql`${t.status} = 'active'`),
+  ],
 );
 
 /** Configurações da streamer (linha única, id = 1). */

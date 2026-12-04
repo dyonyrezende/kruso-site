@@ -6,10 +6,12 @@ import { PlatformIcon } from "@/components/icons";
 import { LiveBalance } from "@/components/live-balance";
 import { Avatar, EmptyState, Flash, Points, SectionTitle, Skeleton, formatHours, param } from "@/components/ui";
 import { requireUser } from "@/lib/auth/session";
+import { BOOST_ICON, prizeTitle } from "@/lib/chest-prizes";
+import { getLastRubiniNick, getUserBoosts } from "@/lib/chests";
 import { PLATFORMS, PLATFORM_INFO } from "@/lib/config";
 import { PLATFORM_COUNT } from "@/lib/platform-text";
 import { getUserOverview } from "@/lib/queries";
-import { deleteAccountAction, logoutAction, revokeExtensionAction, unlinkAction } from "./actions";
+import { activateBoostAction, deleteAccountAction, logoutAction, revokeExtensionAction, rubiniNickAction, unlinkAction } from "./actions";
 
 export const metadata: Metadata = { title: "Minha conta" };
 
@@ -32,7 +34,7 @@ export default function ContaPage({ searchParams }: PageProps<"/conta">) {
 async function Account({ searchParams }: { searchParams: PageProps<"/conta">["searchParams"] }) {
   const user = await requireUser("/conta");
   const sp = await searchParams;
-  const data = await getUserOverview(user.id);
+  const [data, boosts, lastNick] = await Promise.all([getUserOverview(user.id), getUserBoosts(user.id), getLastRubiniNick(user.id)]);
   const totalMinutes = data.totalMinutes;
   const missing = PLATFORMS.filter((p) => !data.accounts.some((a) => a.platform === p));
   const linked = new Map(data.accounts.filter((a) => PLATFORMS.includes(a.platform)).map((a) => [a.platform, a]));
@@ -55,6 +57,74 @@ async function Account({ searchParams }: { searchParams: PageProps<"/conta">["se
             Ir para a lojinha →
           </Link>
         </div>
+      </section>
+
+      <section aria-labelledby="boosts-titulo" id="boosts" className="scroll-mt-28">
+        <SectionTitle
+          action={
+            <Link href="/baus" className="btn btn-ghost text-sm">
+              Abrir baús
+            </Link>
+          }
+        >
+          <span id="boosts-titulo">Kruso Points Boost</span>
+        </SectionTitle>
+        <p className="-mt-2 mb-4 text-ink-300">
+          Ative quando quiser. Com um boost ativo, cada minuto de live assistida vale Kruso Points em dobro, e o tempo do boost
+          só corre enquanto você assiste.
+        </p>
+        {boosts.active && (
+          <div className="card mb-4 flex flex-wrap items-center gap-4 border-blush-400/60 p-5">
+            {/* eslint-disable-next-line @next/next/no-img-element -- SVG (o next/image não otimiza SVG) */}
+            <img src={BOOST_ICON} alt="" width={56} height={56} className="size-14 shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-blush-50">Boost ativo: Kruso Points em dobro</p>
+              <p className="text-sm text-ink-300">
+                Faltam {formatHours(boosts.active.minutesLeft)} de live assistida, de {formatHours(boosts.active.minutes)}.
+              </p>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink-800" aria-hidden="true">
+                <span
+                  className="block h-full rounded-full bg-blush-400"
+                  style={{ width: `${Math.round((boosts.active.minutesLeft / boosts.active.minutes) * 100)}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+        {boosts.available.length > 0 ? (
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {boosts.available.map((b) => (
+              <li key={b.id} className="card flex items-center gap-3 p-4">
+                {/* eslint-disable-next-line @next/next/no-img-element -- SVG (o next/image não otimiza SVG) */}
+                <img src={BOOST_ICON} alt="" width={44} height={44} className="size-11 shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">{prizeTitle("boost", Math.round(b.minutes / 60))}</p>
+                  <p className="text-xs text-ink-400">ganho em {dateFmt.format(b.createdAt)}</p>
+                </div>
+                <form action={activateBoostAction}>
+                  <input type="hidden" name="id" value={b.id} />
+                  <button className="btn btn-primary px-4 py-2 text-sm" disabled={Boolean(boosts.active)}>
+                    Ativar
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          !boosts.active && (
+            <EmptyState emoji="⚡">
+              Você ainda não tem boosts. <Link href="/baus" className="text-blush-300 underline">Abra um baú</Link> para ganhar.
+            </EmptyState>
+          )
+        )}
+        {boosts.active && boosts.available.length > 0 && (
+          <p className="mt-2 text-sm text-ink-400">Dá para ativar o próximo quando o boost atual acabar.</p>
+        )}
+        {boosts.usedCount > 0 && (
+          <p className="mt-2 text-sm text-ink-400">
+            {boosts.usedCount} {boosts.usedCount === 1 ? "boost já usado" : "boosts já usados"}.
+          </p>
+        )}
       </section>
 
       <section aria-labelledby="contas">
@@ -104,13 +174,29 @@ async function Account({ searchParams }: { searchParams: PageProps<"/conta">["se
           {data.redemptions.length ? (
             <ul className="card divide-y divide-blush-200/10 p-2">
               {data.redemptions.map((r) => (
-                <li key={r.id} className="flex items-center gap-3 px-3 py-3">
+                <li key={r.id} className="flex flex-wrap items-center gap-3 px-3 py-3">
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{r.itemName}</p>
-                    <p className="text-xs text-ink-400">{dateFmt.format(r.createdAt)}</p>
+                    <p className="text-xs text-ink-400">
+                      {dateFmt.format(r.createdAt)}
+                      {r.chestName ? ` • prêmio do Baú ${r.chestName}` : ""}
+                      {r.chestOpeningId !== null && r.status !== "pending" && r.userInput ? ` • char ${r.userInput}` : ""}
+                    </p>
                   </div>
                   <span className={`chip ${STATUS_LABEL[r.status].cls}`}>{STATUS_LABEL[r.status].text}</span>
-                  <Points value={r.cost} className="text-sm text-ink-300" />
+                  {r.chestOpeningId === null && <Points value={r.cost} className="text-sm text-ink-300" />}
+                  {r.chestOpeningId !== null && r.status === "pending" && (
+                    <form action={rubiniNickAction} className="w-full">
+                      <input type="hidden" name="id" value={r.id} />
+                      <label htmlFor={`nick-${r.id}`} className={`mb-1 block text-xs font-bold ${r.userInput ? "text-ink-300" : "text-amber-200"}`}>
+                        {r.userInput ? "Nick do char que vai receber" : "Informe o nick do char que vai receber as coins"}
+                      </label>
+                      <div className="flex gap-2">
+                        <input id={`nick-${r.id}`} name="nick" defaultValue={r.userInput ?? lastNick} required maxLength={60} autoComplete="off" className="input py-2 text-sm" />
+                        <button className="btn btn-primary px-4 py-2 text-sm">{r.userInput ? "Corrigir" : "Salvar"}</button>
+                      </div>
+                    </form>
+                  )}
                 </li>
               ))}
             </ul>
@@ -181,7 +267,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/conta">["se
         <details className="max-w-md rounded-3xl border border-rose-400/20 p-4 text-sm">
           <summary className="cursor-pointer font-bold text-rose-200">Excluir minha conta</summary>
           <p className="mt-3 text-ink-300">
-            Apaga seu perfil, contas conectadas, horas, Kruso Points e resgates. Não dá para desfazer. Digite <b>EXCLUIR</b> para confirmar.
+            Apaga seu perfil, contas conectadas, horas, Kruso Points, boosts e resgates. Não dá para desfazer. Digite <b>EXCLUIR</b> para confirmar.
           </p>
           <form action={deleteAccountAction} className="mt-3 flex gap-2">
             <input name="confirm" className="input" placeholder="EXCLUIR" aria-label="Confirmação" autoComplete="off" />
