@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { HeroArt } from "@/components/hero-art";
-import { Heart, PlatformIcon, Sparkle } from "@/components/icons";
+import { Heart, People, PlatformIcon, Sparkle } from "@/components/icons";
 import { LiveNow, LiveNowSkeleton } from "@/components/live-now";
 import { SocialLinks } from "@/components/social-links";
-import { Avatar, EmptyState, ItemIcon, Points, SectionTitle, Skeleton, formatHours } from "@/components/ui";
+import { Avatar, EmptyState, ItemIcon, Points, SectionTitle, Skeleton, formatHours, formatPoints } from "@/components/ui";
 import { EXTENSION_STORE_URL, PLATFORMS, STREAMER_NAME } from "@/lib/config";
 import { CHAT_PLATFORMS, PLATFORM_COUNT, platformList } from "@/lib/platform-text";
-import { getLeaderboard, getStoreItems } from "@/lib/queries";
+import { getLeaderboard, getMemberCount, getStoreItems } from "@/lib/queries";
 
 export default function Home() {
   return (
@@ -85,9 +85,14 @@ function Hero() {
     <section className="relative grid items-center gap-10 md:grid-cols-[1.25fr_1fr]">
       <div>
         <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
-          <p className="chip">
-            <Sparkle className="size-3.5" /> comunidade da {STREAMER_NAME}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="chip">
+              <Sparkle className="size-3.5" /> comunidade da {STREAMER_NAME}
+            </p>
+            <Suspense fallback={<Skeleton className="h-[1.6rem] w-28 rounded-full" />}>
+              <MemberCount />
+            </Suspense>
+          </div>
           <SocialLinks />
         </div>
         <h1 className="text-5xl font-semibold leading-[1.05] text-blush-50 sm:text-6xl">
@@ -122,6 +127,19 @@ function Hero() {
         </Suspense>
       </div>
     </section>
+  );
+}
+
+async function MemberCount() {
+  const count = await getMemberCount();
+  if (!count) return null;
+  return (
+    <p className="chip">
+      <People className="size-3.5" />
+      <span>
+        <span className="tabular-nums">{formatPoints(count)}</span> {count === 1 ? "membro" : "membros"}
+      </span>
+    </p>
   );
 }
 

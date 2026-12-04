@@ -67,6 +67,14 @@ export function Lock({ className }: IconProps) {
   );
 }
 
+export function People({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
+      <path d="M9 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 1.5c-3.9 0-7 2.2-7 5v1.5c0 .6.4 1 1 1h12c.6 0 1-.4 1-1V18c0-2.8-3.1-5-7-5Zm7.5-1.6a3.3 3.3 0 1 0-.9-6.5 5.5 5.5 0 0 1 0 6.4c.3.1.6.1.9.1Zm1.4 1.8c1.3 1.1 2.1 2.6 2.1 4.3v1.5c0 .4-.1.7-.2 1H21c.6 0 1-.4 1-1V18c0-1.9-1.6-3.6-4.1-4.3Z" />
+    </svg>
+  );
+}
+
 export function Sparkle({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">

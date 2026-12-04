@@ -29,6 +29,18 @@ export async function getStoreItems({ includeInactive = false } = {}): Promise<S
     .orderBy(asc(schema.storeItems.sortOrder), asc(schema.storeItems.cost));
 }
 
+/** Quantas pessoas têm conta no site, sem a streamer (como no ranking). */
+export async function getMemberCount(): Promise<number> {
+  await connection();
+  const db = await getDb();
+  const streamer = await getStreamerUserIds();
+  const [row] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(schema.users)
+    .where(streamer.length ? notInArray(schema.users.id, streamer) : undefined);
+  return row?.count ?? 0;
+}
+
 const minutesSum = sql<number>`coalesce(sum(${schema.watchTime.minutes}), 0)::int`;
 const attendanceSum = sql<number>`coalesce(sum(${schema.attendance.minutes}), 0)::int`;
 
