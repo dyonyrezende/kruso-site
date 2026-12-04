@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { STREAMER_NAME } from "@/lib/config";
-import { Heart, Sparkle } from "./icons";
+import { Sparkle } from "./icons";
 import { ShakingChest } from "./shaking-chest";
 
 /**
@@ -81,7 +81,6 @@ export function HeroArt() {
 
       <Sparkle className="absolute left-[22%] top-[10%] z-40 size-[7%] text-blush-200" />
       <Sparkle className="absolute right-[20%] top-[50%] z-40 size-[5%] text-blush-300" />
-      <Heart className="absolute left-[2%] top-[56%] z-40 size-[6%] -rotate-12 text-blush-400" />
     </div>
   );
 }
