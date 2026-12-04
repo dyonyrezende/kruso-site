@@ -9,7 +9,7 @@
 //  5. ao desconectar pela extensão, ela chama DELETE /api/extensao/me e o token deixa de valer.
 
 import { eq } from "drizzle-orm";
-import { DEV_TOOLS, EXTENSION_IDS } from "@/lib/config";
+import { ACCEPT_ANY_EXTENSION_ID, EXTENSION_IDS } from "@/lib/config";
 import { randomToken, sha256 } from "@/lib/crypto";
 import { getDb, schema } from "@/lib/db";
 
@@ -20,7 +20,7 @@ export function isAllowedRedirect(redirectUri: string | null): redirectUri is st
     const url = new URL(redirectUri);
     const match = url.protocol === "https:" && url.hostname.match(/^([a-p]{32})\.chromiumapp\.org$/);
     if (!match) return false;
-    return EXTENSION_IDS.includes(match[1]) || (DEV_TOOLS && EXTENSION_IDS.length === 0);
+    return EXTENSION_IDS.includes(match[1]) || ACCEPT_ANY_EXTENSION_ID;
   } catch {
     return false;
   }

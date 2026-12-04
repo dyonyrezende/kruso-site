@@ -5,7 +5,7 @@ import { Heart, PlatformIcon, Sparkle } from "@/components/icons";
 import { LiveNow, LiveNowSkeleton } from "@/components/live-now";
 import { SocialLinks } from "@/components/social-links";
 import { Avatar, EmptyState, ItemIcon, Points, SectionTitle, Skeleton, formatHours } from "@/components/ui";
-import { PLATFORMS, STREAMER_NAME } from "@/lib/config";
+import { EXTENSION_STORE_URL, PLATFORMS, STREAMER_NAME } from "@/lib/config";
 import { CHAT_PLATFORMS, PLATFORM_COUNT, platformList } from "@/lib/platform-text";
 import { getLeaderboard, getStoreItems } from "@/lib/queries";
 
@@ -47,11 +47,11 @@ export default function Home() {
         </ol>
         <p className="mt-4 text-sm text-ink-400">
           Na Twitch, conta quem está com o chat da live aberto. Já {platformList("em", "e", CHAT_PLATFORMS)}, conta quem
-          conversa no chat. Em breve, a{" "}
+          conversa no chat. Com a{" "}
           <Link href="/extensao" className="text-blush-300 underline underline-offset-2">
-            extensão
+            extensão Alerta de Live
           </Link>{" "}
-          vai contar também quem assiste quietinho nas {PLATFORM_COUNT}.
+          conectada, conta também quem assiste quietinho nas {PLATFORM_COUNT}.
         </p>
       </section>
 
@@ -170,13 +170,18 @@ function ExtensionPromo() {
       <div className="flex-1">
         <h2 className="text-2xl font-semibold text-blush-50">Alerta de Live, a extensão</h2>
         <p className="mt-1 max-w-2xl text-ink-300">
-          Avisa e abre a live assim que ela começa. Em breve, conectada à sua conta, ela também vai somar os minutos de quem
-          assiste sem falar no chat.
+          Avisa e abre a live assim que ela começa. Conectada à sua conta, ela também soma Kruso Points pelos minutos em que
+          a live está tocando no seu navegador, mesmo sem falar no chat. Grátis na Chrome Web Store, para Chrome e Edge.
         </p>
       </div>
-      <Link href="/extensao" className="btn btn-primary">
-        Conhecer a extensão
-      </Link>
+      <div className="flex flex-wrap gap-3">
+        <a href={EXTENSION_STORE_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+          Adicionar ao Chrome
+        </a>
+        <Link href="/extensao" className="btn btn-soft">
+          Saiba mais
+        </Link>
+      </div>
     </section>
   );
 }

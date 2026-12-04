@@ -54,13 +54,24 @@ export const ADMIN_ACCOUNTS = (process.env.ADMIN_ACCOUNTS ?? `twitch:${CHANNELS.
 /** Ferramentas de teste (login sem OAuth, simular live). Nunca ficam ligadas em produção. */
 export const DEV_TOOLS = process.env.NODE_ENV !== "production" && process.env.DEV_TOOLS !== "false";
 
-/** Link da extensão na Chrome Web Store (preencher depois de publicada). */
-export const EXTENSION_STORE_URL = process.env.NEXT_PUBLIC_EXTENSION_URL ?? "";
+/** ID da extensão "Alerta de Live" publicada na Chrome Web Store. */
+export const EXTENSION_STORE_ID = "abcplconfdgfgailgfonoikdbglpihcf";
 
-/** IDs da extensão autorizados a receber o token de conexão (separados por vírgula). */
-export const EXTENSION_IDS = (process.env.EXTENSION_IDS ?? "")
+/** Link da extensão na Chrome Web Store (NEXT_PUBLIC_EXTENSION_URL troca, se um dia mudar). */
+export const EXTENSION_STORE_URL =
+  process.env.NEXT_PUBLIC_EXTENSION_URL ||
+  `https://chromewebstore.google.com/detail/alerta-de-live-%E2%80%94-camilakr/${EXTENSION_STORE_ID}`;
+
+/** IDs extras em EXTENSION_IDS (separados por vírgula), como o da instalação manual da extensão. */
+const EXTRA_EXTENSION_IDS = (process.env.EXTENSION_IDS ?? "")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
+
+/** IDs da extensão autorizados a receber o token de conexão: o da loja sempre, mais os de EXTENSION_IDS. */
+export const EXTENSION_IDS = [...new Set([EXTENSION_STORE_ID, ...EXTRA_EXTENSION_IDS])];
+
+/** Em desenvolvimento, sem EXTENSION_IDS, aceita qualquer ID (a extensão carregada sem compactação muda de ID). */
+export const ACCEPT_ANY_EXTENSION_ID = DEV_TOOLS && EXTRA_EXTENSION_IDS.length === 0;
 
 export const CONTACT_EMAIL = process.env.CONTACT_EMAIL ?? "dyonyrezendep@gmail.com";

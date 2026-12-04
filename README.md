@@ -104,7 +104,9 @@ servidor ([src/lib/chests.ts](src/lib/chests.ts)), com as chances do painel; o c
 
 ## Extensão "Alerta de Live"
 
-- `/extensao`: página da extensão. Preencha `NEXT_PUBLIC_EXTENSION_URL` quando ela estiver publicada.
+- **Publicada na Chrome Web Store** (ID `abcplconfdgfgailgfonoikdbglpihcf`). O ID e o link da loja ficam em
+  [src/lib/config.ts](src/lib/config.ts) (`EXTENSION_STORE_ID`); `NEXT_PUBLIC_EXTENSION_URL` troca o link, se precisar.
+- `/extensao`: página da extensão, com o botão **Adicionar ao Chrome**.
 - `/extensao/privacidade`: política de privacidade da extensão. Use esta URL na Chrome Web Store. Ela descreve a
   versão 1.6 e diz o mesmo que `privacy/privacy.html` da extensão: **ao mudar o que a extensão faz, atualize as duas
   antes de publicar**.
@@ -114,9 +116,9 @@ A partir da versão 1.6, a extensão soma o tempo de quem assiste sem falar no c
 
 1. **Conectar a conta**: a extensão chama `chrome.identity.launchWebAuthFlow` com
    `SITE_URL/extensao/conectar?redirect_uri=https://<ID-DA-EXTENSAO>.chromiumapp.org/&state=<aleatório>`.
-   A pessoa autoriza e a extensão recebe `#token=ck_...&state=...`. Coloque os IDs da extensão (o da loja e o da
-   instalação manual, que o build da extensão mostra) em `EXTENSION_IDS`: sem eles, em produção, a conexão é recusada.
-   Em desenvolvimento, sem `EXTENSION_IDS`, qualquer ID é aceito.
+   A pessoa autoriza e a extensão recebe `#token=ck_...&state=...`. O ID da loja é sempre aceito; outros IDs (como o
+   da instalação manual, que o build da extensão mostra) vão em `EXTENSION_IDS`. Em produção, qualquer outro ID é
+   recusado. Em desenvolvimento, sem `EXTENSION_IDS`, qualquer ID é aceito.
 2. `GET SITE_URL/api/live`: status das lives nas plataformas em uso. No YouTube (se ligado) vem o `videoId` da live, que a extensão usa para
    reconhecer a aba certa (a Twitch e a Kick são reconhecidas pelo canal).
 3. **Sinal de presença**: uma vez por minuto, só com a live **tocando** numa aba (vídeo não pausado e com o tempo
