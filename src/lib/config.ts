@@ -6,10 +6,11 @@ export const ALL_PLATFORMS = ["twitch", "kick", "youtube"] as const;
 export type Platform = (typeof ALL_PLATFORMS)[number];
 
 /**
- * Plataformas em uso. Para desligar uma, tire daqui (login, contagem, painel, textos e políticas acompanham) e
- * desligue também na extensão. O YouTube precisa das chaves do Google (GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET).
+ * Plataformas em uso (login, contagem, painel, textos e políticas acompanham). O YouTube está desligado por enquanto.
+ * Para ligar, acrescente "youtube" aqui e configure as chaves do Google (GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET).
+ * A extensão já está pronta para ele desde a 1.7.0: ela só confere as plataformas que o /api/live informa.
  */
-export const PLATFORMS: readonly Platform[] = ["twitch", "kick", "youtube"];
+export const PLATFORMS: readonly Platform[] = ["twitch", "kick"];
 export const YOUTUBE_ENABLED = PLATFORMS.includes("youtube");
 
 export function isPlatform(value: unknown): value is Platform {
