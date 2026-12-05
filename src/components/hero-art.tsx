@@ -29,7 +29,8 @@ const pos = (left: number, top: number, width: number): CSSProperties => ({ left
 
 export function HeroArt() {
   return (
-    <div className="relative mx-auto aspect-square w-[min(27rem,88vw)]" aria-hidden="true">
+    // isolate: as camadas (z-index) da arte ficam só aqui dentro, para nada passar por cima do menu fixo ao rolar.
+    <div className="relative isolate mx-auto aspect-square w-[min(27rem,88vw)]" aria-hidden="true">
       {/* brilho atrás da foto e "chão" de luz embaixo dos baús */}
       <div className="absolute inset-[6%] -z-10 rounded-full bg-blush-500/35 blur-3xl" />
       <div className="absolute bottom-[3%] left-[8%] right-[8%] -z-10 h-[16%] rounded-[50%] bg-blush-500/35 blur-2xl" />
